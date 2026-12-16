@@ -1,0 +1,10 @@
+{
+  "video": null,
+  "prompt": "Continue the cinematic shot for the remaining frames: the armored knight slowly raises his visor while rain falls through torchlight, steady camera, ambient rain and distant thunder.",
+  "size": "864x480",
+  "duration": "73",
+  "lora": "pika",
+  "model": "int8",
+  "spark": "on",
+  "seed": 424251
+}

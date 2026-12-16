@@ -1,0 +1,11 @@
+{
+  "canvas": null,
+  "mask": null,
+  "prompt": "Replace only the masked armor area with weathered dark steel and a faint warm rim light; keep the face, background, rain and camera motion untouched.",
+  "denoise": 0.65,
+  "duration": "73",
+  "lora": "pika",
+  "model": "int8",
+  "spark": "on",
+  "seed": 424252
+}

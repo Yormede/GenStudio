@@ -1,0 +1,307 @@
+{
+ "name": "Vidéo depuis références",
+ "category": "Vidéo",
+ "kind": "video",
+ "icon": "users",
+ "order": 22,
+ "description": "MiniMax H3 — personnages/objets de 1 à 2 images de référence mis en scène.",
+ "estSeconds": 260,
+ "license": "MiniMax H3 Community License (exclut UE/UK/US/KR)",
+ "timeoutMinutes": 90,
+ "inputs": [
+  {
+   "key": "ref1",
+   "type": "image",
+   "label": "Référence 1",
+   "required": true,
+   "bind": [
+    [
+     "137",
+     "image"
+    ]
+   ],
+   "help": "Image de référence <Picture 1> ; sa définition influe sur le temps d’encodage et la VRAM."
+  },
+  {
+   "key": "ref2",
+   "type": "image",
+   "label": "Référence 2 (optionnelle)",
+   "optional": true,
+   "bind": [
+    [
+     "139",
+     "image"
+    ]
+   ],
+   "help": "Image optionnelle <Picture 2> ; améliore la cohérence mais allonge l’encodage et augmente la VRAM."
+  },
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Désigne les références : <Picture 1>, <Picture 2>…",
+   "bind": [
+    [
+     "138",
+     "value"
+    ]
+   ],
+   "help": "Désigne tes images avec <Picture 1>, <Picture 2> dans le texte ; la longueur a peu d’effet sur le temps et la VRAM."
+  },
+  {
+   "key": "aspect",
+   "type": "select",
+   "label": "Format",
+   "default": "16:9 (Widescreen)",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "16:9 (Widescreen)",
+     "label": "16:9",
+     "help": "16:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "9:16 (Portrait Widescreen)",
+     "label": "9:16",
+     "help": "9:16 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "1:1 (Square)",
+     "label": "1:1",
+     "help": "1:1 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "4:3 (Standard)",
+     "label": "4:3",
+     "help": "4:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:4 (Portrait Standard)",
+     "label": "3:4",
+     "help": "3:4 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:2 (Photo)",
+     "label": "3:2",
+     "help": "3:2 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "2:3 (Portrait Photo)",
+     "label": "2:3",
+     "help": "2:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "21:9 (Ultrawide)",
+     "label": "21:9",
+     "help": "21:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    }
+   ],
+   "bind": [
+    [
+     "115",
+     "aspect_ratio"
+    ]
+   ],
+   "help": "Cadrage de sortie ; à définition égale, la consommation mémoire change peu."
+  },
+  {
+   "key": "quality",
+   "type": "select",
+   "label": "Définition",
+   "default": "draft",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "draft",
+     "label": "Brouillon ~540p",
+     "set": [
+      [
+       "115",
+       "megapixels",
+       0.4
+      ]
+     ],
+     "help": "Brouillon : moins de pixels, rendu plus rapide et moins de VRAM."
+    },
+    {
+     "value": "final",
+     "label": "Final 768p",
+     "set": [
+      [
+       "115",
+       "megapixels",
+       0.98
+      ]
+     ],
+     "help": "Qualité finale : plus de détail, temps et VRAM plus élevés."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "duration",
+   "type": "number",
+   "label": "Durée (s)",
+   "default": 5,
+   "min": 3,
+   "max": 15,
+   "integer": true,
+   "ui": "slider",
+   "bind": [
+    [
+     "132",
+     "value"
+    ]
+   ],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  },
+  {
+   "key": "lora",
+   "type": "select",
+   "label": "LoRA / vitesse",
+   "default": "pika",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "pika",
+     "label": "Pika Flex 6 étapes",
+     "set": [
+      [
+       "146",
+       "value",
+       true
+      ],
+      [
+       "145",
+       "lora_name",
+       "pika_h3_flex_ref2va_comfy_bf16.safetensors"
+      ],
+      [
+       "123",
+       "sampler_name",
+       "lcm"
+      ],
+      [
+       "901",
+       "value",
+       true
+      ]
+     ],
+     "help": "Pika Flex (6 étapes) : meilleur compromis qualité/vitesse, mouvements nets ; VRAM standard."
+    },
+    {
+     "value": "turbo4",
+     "label": "Turbo 4 étapes",
+     "set": [
+      [
+       "146",
+       "value",
+       true
+      ],
+      [
+       "145",
+       "lora_name",
+       "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+      ],
+      [
+       "144",
+       "value",
+       4
+      ],
+      [
+       "123",
+       "sampler_name",
+       "res_multistep"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "Turbo 4 étapes : le plus rapide, mais flou de mouvement et perte de détails possibles ; VRAM standard."
+    },
+    {
+     "value": "full",
+     "label": "Sans LoRA (20 étapes)",
+     "set": [
+      [
+       "146",
+       "value",
+       false
+      ],
+      [
+       "123",
+       "sampler_name",
+       "res_multistep"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "Sans LoRA (20 étapes) : nettement plus lent, mais plus fidèle au prompt et aux détails ; VRAM identique."
+    }
+   ],
+   "bind": [],
+   "help": "Choix du LoRA et du nombre d’étapes : ajuste l’équilibre vitesse/qualité ; impact faible sur la VRAM."
+  },
+  {
+   "key": "model",
+   "type": "select",
+   "label": "Version du modèle",
+   "default": "int8",
+   "ui": "chips",
+   "advanced": true,
+   "options": [
+    {
+     "value": "int8",
+     "label": "INT8 (référence)",
+     "set": [
+      [
+       "127",
+       "unet_name",
+       "minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+      ]
+     ],
+     "help": "INT8 : qualité de référence (meilleure fidélité), ~20 Go de VRAM."
+    },
+    {
+     "value": "w6a8",
+     "label": "W6A8 (5 Go de moins)",
+     "set": [
+      [
+       "127",
+       "unet_name",
+       "minimax_h3_ref2va_pruned_w6a8.safetensors"
+      ]
+     ],
+     "help": "W6A8 : ~5 Go de VRAM en moins (limite l’offload RAM), léger compromis de qualité ; temps proche."
+    }
+   ],
+   "bind": [],
+   "help": "Quantification des poids ; W6A8 économise ~5 Go de VRAM avec un léger compromis de qualité."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "129",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "video-r2v",
+ "workflow": "workflow.api.json",
+ "source": "video_minimax_h3_r2v"
+}

@@ -1,0 +1,489 @@
+{
+ "2": {
+  "inputs": {
+   "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Charger Modèle Diffusion",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "3": {
+  "inputs": {
+   "adapter_name": "DWD_Ultraframe.safetensors",
+   "adapter_strength": 1,
+   "shift_video": 12,
+   "shift_audio": 6,
+   "enable_sparse_attention": true,
+   "dense_blocks": "0, 1",
+   "sparse_tau": 1,
+   "sparse_start_percent": 0,
+   "auto_download_if_missing": true,
+   "attention_preset": "Fast Sparse (dense 0,1 | tau 1.0 — Fastest)",
+   "model": [
+    "2",
+    0
+   ]
+  },
+  "class_type": "DWDUltraFrameLoader",
+  "_meta": {
+   "title": "Load DWD UltraFrame Adapter",
+   "cnr_id": "comfyui-dwd-ultraframe",
+   "aux_id": "Relic-Studios/ComfyUI-DWD-UltraFrame",
+   "ver": "1.2.0"
+  }
+ },
+ "4": {
+  "inputs": {
+   "clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+   "type": "minimax",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Charger CLIP",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "5": {
+  "inputs": {
+   "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Video VAE (Refs/Keyframes Encode Only)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "6": {
+  "inputs": {
+   "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Audio VAE (32kHz Stereo)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "7": {
+  "inputs": {
+   "model_name": "h3_upscaler_lms_v0.1.safetensors"
+  },
+  "class_type": "LatentUpscaleModelLoader",
+  "_meta": {
+   "title": "Native FP16 Latent Upscaler (LMS)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "8": {
+  "inputs": {
+   "mode": "2+1 Fast (3 steps — Recommended)",
+   "resolution_preset": "Portrait 2K (1440x2560 <- 768x1344)",
+   "low_res_width": 768,
+   "low_res_height": 1344,
+   "high_res_width": 1440,
+   "high_res_height": 2560,
+   "frames": 124,
+   "snap_valid_frames": true,
+   "model": [
+    "3",
+    0
+   ]
+  },
+  "class_type": "DWDUltraFrameConfig",
+  "_meta": {
+   "title": "DWD UltraFrame Setup (2+1 / 3+1 + Resolution)",
+   "cnr_id": "comfyui-dwd-ultraframe",
+   "aux_id": "Relic-Studios/ComfyUI-DWD-UltraFrame",
+   "ver": "1.2.0"
+  }
+ },
+ "9": {
+  "inputs": {
+   "image": "start_frame.png"
+  },
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "Start Frame (First Frame)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "10": {
+  "inputs": {
+   "upscale_method": "lanczos",
+   "width": [
+    "8",
+    0
+   ],
+   "height": [
+    "8",
+    1
+   ],
+   "crop": "center",
+   "image": [
+    "9",
+    0
+   ]
+  },
+  "class_type": "ImageScale",
+  "_meta": {
+   "title": "Scale Start -> Low-Res",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "11": {
+  "inputs": {
+   "upscale_method": "lanczos",
+   "width": [
+    "8",
+    2
+   ],
+   "height": [
+    "8",
+    3
+   ],
+   "crop": "center",
+   "image": [
+    "9",
+    0
+   ]
+  },
+  "class_type": "ImageScale",
+  "_meta": {
+   "title": "Scale Start -> High-Res",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "12": {
+  "inputs": {
+   "detailed_description": "[Shot 1] Fluid 24fps animation continuing naturally from the start frame with subtle breeze in hair and fabric, gentle camera breathing, and crisp volumetric lighting.",
+   "subject_definitions": "",
+   "summary": "Seamless high-resolution keyframe-guided video.",
+   "overall_soundscape": "Natural ambient wind, subtle environmental foley, crisp grounded acoustics.",
+   "non_diegetic_music": "Gentle emotive orchestral underscore."
+  },
+  "class_type": "DWDUltraFramePromptHelper",
+  "_meta": {
+   "title": "Prompt (6-Section Context-IR)",
+   "cnr_id": "comfyui-dwd-ultraframe",
+   "aux_id": "Relic-Studios/ComfyUI-DWD-UltraFrame",
+   "ver": "1.2.0"
+  }
+ },
+ "13": {
+  "inputs": {
+   "prompt": [
+    "12",
+    0
+   ],
+   "width": [
+    "8",
+    0
+   ],
+   "height": [
+    "8",
+    1
+   ],
+   "length": [
+    "8",
+    4
+   ],
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "first_frame": [
+    "10",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3ImageToVideo",
+  "_meta": {
+   "title": "Stage-1 I2V/F2L (Low-Res)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "14": {
+  "inputs": {
+   "prompt": [
+    "12",
+    0
+   ],
+   "width": [
+    "8",
+    2
+   ],
+   "height": [
+    "8",
+    3
+   ],
+   "length": [
+    "8",
+    4
+   ],
+   "clip": [
+    "4",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "first_frame": [
+    "11",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3ImageToVideo",
+  "_meta": {
+   "title": "Stage-2 I2V/F2L (High-Res 2K)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "15": {
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "KSamplerSelect",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "16": {
+  "inputs": {
+   "noise_seed": 2004
+  },
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Stage-1 Noise (Seed)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "17": {
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "conditioning": [
+    "13",
+    0
+   ]
+  },
+  "class_type": "BasicGuider",
+  "_meta": {
+   "title": "Stage-1 Guider",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "18": {
+  "inputs": {
+   "noise": [
+    "16",
+    0
+   ],
+   "guider": [
+    "17",
+    0
+   ],
+   "sampler": [
+    "15",
+    0
+   ],
+   "sigmas": [
+    "8",
+    5
+   ],
+   "latent_image": [
+    "13",
+    1
+   ]
+  },
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Stage 1: Low-Res Sampler (2 or 3 Steps)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "19": {
+  "inputs": {
+   "width": [
+    "8",
+    2
+   ],
+   "height": [
+    "8",
+    3
+   ],
+   "model": [
+    "7",
+    0
+   ],
+   "samples": [
+    "18",
+    1
+   ]
+  },
+  "class_type": "MiniMaxH3LatentUpscaleWithModel",
+  "_meta": {
+   "title": "Latent Upscale -> High-Res (Audio Passthrough)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "20": {
+  "inputs": {
+   "noise_seed": 2005
+  },
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Stage-2 Noise (Seed+1)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "21": {
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "conditioning": [
+    "14",
+    0
+   ]
+  },
+  "class_type": "BasicGuider",
+  "_meta": {
+   "title": "Stage-2 Guider",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "22": {
+  "inputs": {
+   "noise": [
+    "20",
+    0
+   ],
+   "guider": [
+    "21",
+    0
+   ],
+   "sampler": [
+    "15",
+    0
+   ],
+   "sigmas": [
+    "8",
+    6
+   ],
+   "latent_image": [
+    "19",
+    0
+   ]
+  },
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Stage 2: High-Res Refine (1 Step)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "23": {
+  "inputs": {
+   "samples": [
+    "22",
+    0
+   ]
+  },
+  "class_type": "DWDUltraFrameDecode",
+  "_meta": {
+   "title": "DWD UltraFrame Decode (Zero 5B VAE)",
+   "cnr_id": "comfyui-dwd-ultraframe",
+   "aux_id": "Relic-Studios/ComfyUI-DWD-UltraFrame",
+   "ver": "1.2.0"
+  }
+ },
+ "24": {
+  "inputs": {
+   "samples": [
+    "22",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  },
+  "class_type": "VAEDecodeAudio",
+  "_meta": {
+   "title": "Audio Decode (32kHz Stereo)",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "25": {
+  "inputs": {
+   "fps": 24,
+   "bit_depth": "auto",
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none",
+   "images": [
+    "23",
+    0
+   ],
+   "audio": [
+    "24",
+    0
+   ]
+  },
+  "class_type": "CreateVideo",
+  "_meta": {
+   "title": "Créer une vidéo",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ },
+ "26": {
+  "inputs": {
+   "filename_prefix": "dwd_ultraframe/i2v_2k",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "auto",
+   "codec": "auto",
+   "video": [
+    "25",
+    0
+   ]
+  },
+  "class_type": "SaveVideo",
+  "_meta": {
+   "title": "Enregistrer la vidéo",
+   "cnr_id": "comfy-core",
+   "ver": "0.4.6"
+  }
+ }
+}

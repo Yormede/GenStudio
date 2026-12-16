@@ -1,0 +1,345 @@
+{
+ "name": "Vidéo depuis texte",
+ "category": "Vidéo",
+ "kind": "video",
+ "icon": "film",
+ "order": 20,
+ "description": "MiniMax H3 — vidéo + son stéréo natif depuis un prompt.",
+ "estSeconds": 240,
+ "license": "MiniMax H3 Community License (exclut UE/UK/US/KR)",
+ "timeoutMinutes": 90,
+ "inputs": [
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Plan, action, caméra, ambiance sonore…",
+   "bind": [
+    [
+     "140:131",
+     "prompt"
+    ]
+   ],
+   "help": "Texte qui guide la génération ; sa longueur a peu d’effet sur le temps de rendu."
+  },
+  {
+   "key": "aspect",
+   "type": "select",
+   "label": "Format",
+   "default": "16:9 (Widescreen)",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "16:9 (Widescreen)",
+     "label": "16:9",
+     "help": "16:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "9:16 (Portrait Widescreen)",
+     "label": "9:16",
+     "help": "9:16 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "1:1 (Square)",
+     "label": "1:1",
+     "help": "1:1 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "4:3 (Standard)",
+     "label": "4:3",
+     "help": "4:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:4 (Portrait Standard)",
+     "label": "3:4",
+     "help": "3:4 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:2 (Photo)",
+     "label": "3:2",
+     "help": "3:2 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "2:3 (Portrait Photo)",
+     "label": "2:3",
+     "help": "2:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "21:9 (Ultrawide)",
+     "label": "21:9",
+     "help": "21:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    }
+   ],
+   "bind": [
+    [
+     "115",
+     "aspect_ratio"
+    ]
+   ],
+   "help": "Cadrage de sortie ; à définition égale, la consommation mémoire change peu."
+  },
+  {
+   "key": "quality",
+   "type": "select",
+   "label": "Définition",
+   "default": "draft",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "draft",
+     "label": "Brouillon ~540p",
+     "set": [
+      [
+       "115",
+       "megapixels",
+       0.4
+      ]
+     ],
+     "help": "Brouillon : moins de pixels, rendu plus rapide et moins de VRAM."
+    },
+    {
+     "value": "final",
+     "label": "Final 768p",
+     "set": [
+      [
+       "115",
+       "megapixels",
+       0.98
+      ]
+     ],
+     "help": "Qualité finale : plus de détail, temps et VRAM plus élevés."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "duration",
+   "type": "number",
+   "label": "Durée (s)",
+   "default": 5,
+   "min": 3,
+   "max": 15,
+   "integer": true,
+   "ui": "slider",
+   "bind": [
+    [
+     "140:133",
+     "value"
+    ]
+   ],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  },
+  {
+   "key": "lora",
+   "type": "select",
+   "label": "LoRA / vitesse",
+   "default": "pika",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "pika",
+     "label": "Pika Flex 6 étapes",
+     "set": [
+      [
+       "140:139",
+       "value",
+       true
+      ],
+      [
+       "140:134",
+       "lora_name",
+       "pika_h3_flex_fl2va_comfy_bf16.safetensors"
+      ],
+      [
+       "140:123",
+       "sampler_name",
+       "lcm"
+      ],
+      [
+       "901",
+       "value",
+       true
+      ]
+     ],
+     "help": "Pika Flex (6 étapes) : meilleur compromis qualité/vitesse, mouvements nets ; VRAM standard."
+    },
+    {
+     "value": "turbo",
+     "label": "Turbo 8 étapes",
+     "set": [
+      [
+       "140:139",
+       "value",
+       true
+      ],
+      [
+       "140:134",
+       "lora_name",
+       "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+      ],
+      [
+       "140:138",
+       "value",
+       8
+      ],
+      [
+       "140:123",
+       "sampler_name",
+       "res_multistep"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "Turbo 8 étapes : rapide, mais flou de mouvement possible sur les actions rapides ; VRAM standard."
+    },
+    {
+     "value": "dmad",
+     "label": "DMAD 6 étapes",
+     "set": [
+      [
+       "140:139",
+       "value",
+       true
+      ],
+      [
+       "140:134",
+       "lora_name",
+       "dmad_minimax_h3_4step_full_critic_comfyui.safetensors"
+      ],
+      [
+       "140:138",
+       "value",
+       6
+      ],
+      [
+       "140:123",
+       "sampler_name",
+       "lcm"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "DMAD (6 étapes) : rapide, rendu alternatif à Pika Flex ; VRAM standard."
+    },
+    {
+     "value": "turbo4",
+     "label": "Turbo 4 étapes (768p)",
+     "set": [
+      [
+       "140:139",
+       "value",
+       true
+      ],
+      [
+       "140:134",
+       "lora_name",
+       "minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors"
+      ],
+      [
+       "140:138",
+       "value",
+       4
+      ],
+      [
+       "140:123",
+       "sampler_name",
+       "res_multistep"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "Turbo 4 étapes : le plus rapide, mais flou de mouvement et perte de détails possibles ; VRAM standard."
+    },
+    {
+     "value": "full",
+     "label": "Sans LoRA (20 étapes)",
+     "set": [
+      [
+       "140:139",
+       "value",
+       false
+      ],
+      [
+       "140:123",
+       "sampler_name",
+       "res_multistep"
+      ],
+      [
+       "901",
+       "value",
+       false
+      ]
+     ],
+     "help": "Sans LoRA (20 étapes) : nettement plus lent, mais plus fidèle au prompt et aux détails ; VRAM identique."
+    }
+   ],
+   "bind": [],
+   "help": "Choix du LoRA et du nombre d’étapes : ajuste l’équilibre vitesse/qualité ; impact faible sur la VRAM."
+  },
+  {
+   "key": "model",
+   "type": "select",
+   "label": "Version du modèle",
+   "default": "int8",
+   "ui": "chips",
+   "advanced": true,
+   "options": [
+    {
+     "value": "int8",
+     "label": "INT8 (référence)",
+     "set": [
+      [
+       "140:127",
+       "unet_name",
+       "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+      ]
+     ],
+     "help": "INT8 : qualité de référence (meilleure fidélité), ~20 Go de VRAM."
+    },
+    {
+     "value": "w6a8",
+     "label": "W6A8 (5 Go de moins)",
+     "set": [
+      [
+       "140:127",
+       "unet_name",
+       "minimax_h3_fl2va_pruned_w6a8.safetensors"
+      ]
+     ],
+     "help": "W6A8 : ~5 Go de VRAM en moins (limite l’offload RAM), léger compromis de qualité ; temps proche."
+    }
+   ],
+   "bind": [],
+   "help": "Quantification des poids ; W6A8 économise ~5 Go de VRAM avec un léger compromis de qualité."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "140:129",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "video-t2v",
+ "workflow": "workflow.api.json",
+ "source": "video_minimax_h3_t2v"
+}

@@ -1,0 +1,78 @@
+{
+ "name": "Upscale vidéo (SeedVR2)",
+ "category": "Upscale",
+ "kind": "video",
+ "icon": "maximize",
+ "order": 41,
+ "description": "SeedVR2 3B — upscale vidéo diffusion, très net, plus lent.",
+ "estSeconds": 300,
+ "license": "Apache-2.0",
+ "timeoutMinutes": 120,
+ "inputs": [
+  {
+   "key": "video",
+   "type": "video",
+   "label": "Vidéo",
+   "required": true,
+   "bind": [
+    [
+     "73",
+     "file"
+    ]
+   ],
+   "help": "Vidéo d’entrée ; sa durée et sa définition augmentent le temps et la VRAM."
+  },
+  {
+   "key": "scale",
+   "type": "select",
+   "label": "Facteur",
+   "default": "2",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "2",
+     "label": "×2",
+     "set": [
+      [
+       "66:57",
+       "resize_type.multiplier",
+       2
+      ]
+     ],
+     "help": "×2 (4× plus de pixels) : très net, temps et VRAM déjà importants."
+    },
+    {
+     "value": "3",
+     "label": "×3",
+     "set": [
+      [
+       "66:57",
+       "resize_type.multiplier",
+       3
+      ]
+     ],
+     "help": "×3 (9× plus de pixels) : netteté maximale, rendu nettement plus long et forte VRAM."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "66:54",
+     "seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "upscale-video",
+ "workflow": "workflow.api.json",
+ "source": "utility_seedvr2_3b_int8_upscale_video"
+}

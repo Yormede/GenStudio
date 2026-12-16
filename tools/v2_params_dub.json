@@ -1,0 +1,10 @@
+{
+  "video": null,
+  "prompt": "Heavy steady rain on stone, distant rolling thunder, soft armor creaks and slow calm breathing.",
+  "size": "864x480",
+  "duration": "73",
+  "lora": "pika",
+  "model": "int8",
+  "spark": "on",
+  "seed": 424253
+}

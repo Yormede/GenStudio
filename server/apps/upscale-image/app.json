@@ -1,0 +1,77 @@
+{
+ "name": "Upscale image",
+ "category": "Upscale",
+ "kind": "image",
+ "icon": "maximize",
+ "order": 40,
+ "description": "SeedVR2 7B — restauration et agrandissement haute fidélité.",
+ "estSeconds": 40,
+ "license": "Apache-2.0",
+ "inputs": [
+  {
+   "key": "image",
+   "type": "image",
+   "label": "Image",
+   "required": true,
+   "bind": [
+    [
+     "1",
+     "image"
+    ]
+   ],
+   "help": "Image d’entrée ; sa définition influence le temps de préparation et la VRAM."
+  },
+  {
+   "key": "scale",
+   "type": "select",
+   "label": "Facteur",
+   "default": "2",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "2",
+     "label": "×2",
+     "set": [
+      [
+       "66:57",
+       "resize_type.multiplier",
+       2
+      ]
+     ],
+     "help": "×2 (4× plus de pixels) : bon gain de netteté, temps et VRAM modérés."
+    },
+    {
+     "value": "4",
+     "label": "×4",
+     "set": [
+      [
+       "66:57",
+       "resize_type.multiplier",
+       4
+      ]
+     ],
+     "help": "×4 (16× plus de pixels) : très haute définition, temps et VRAM fortement augmentés."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "66:54",
+     "seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "upscale-image",
+ "workflow": "workflow.api.json",
+ "source": "utility_seedvr2_7b_int8_upscale_image"
+}

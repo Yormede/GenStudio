@@ -1,0 +1,172 @@
+{
+ "name": "Objet 3D",
+ "category": "3D",
+ "kind": "3d",
+ "icon": "cube",
+ "order": 30,
+ "description": "TRELLIS.2 (MIT) — image vers modèle 3D texturé PBR (GLB).",
+ "estSeconds": 180,
+ "license": "MIT",
+ "timeoutMinutes": 45,
+ "inputs": [
+  {
+   "key": "image",
+   "type": "image",
+   "label": "Image de l'objet",
+   "required": true,
+   "bind": [
+    [
+     "122",
+     "image"
+    ]
+   ],
+   "help": "Image d’entrée ; sa définition influence le temps de préparation et la VRAM."
+  },
+  {
+   "key": "engine",
+   "type": "select",
+   "label": "Moteur",
+   "default": "trellis2",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "trellis2",
+     "label": "TRELLIS.2",
+     "set": [
+      [
+       "316",
+       "value",
+       true
+      ]
+     ],
+     "help": "TRELLIS.2 : moteur de référence (maillage PBR détaillé, ~3 min) ; changer de moteur recharge les poids."
+    },
+    {
+     "value": "pixal3d",
+     "label": "Pixal3D",
+     "set": [
+      [
+       "316",
+       "value",
+       false
+      ]
+     ],
+     "help": "Pixal3D : moteur alternatif (temps et VRAM non mesurés sur cette machine) ; recharge les poids."
+    }
+   ],
+   "bind": [],
+   "help": "Moteur de génération ; les modèles diffèrent par leur qualité, leur temps et leur empreinte mémoire."
+  },
+  {
+   "key": "detail",
+   "type": "select",
+   "label": "Maillage",
+   "default": "game",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "low",
+     "label": "Low-poly 50k",
+     "set": [
+      [
+       "186",
+       "target_face_count",
+       50000
+      ]
+     ],
+     "help": "50k faces : maillage léger, export plus rapide et moins de VRAM."
+    },
+    {
+     "value": "game",
+     "label": "Jeu 200k",
+     "set": [
+      [
+       "186",
+       "target_face_count",
+       200000
+      ]
+     ],
+     "help": "200k faces : bon compromis détail/temps/VRAM pour un usage temps réel."
+    },
+    {
+     "value": "high",
+     "label": "Haute déf 700k",
+     "set": [
+      [
+       "186",
+       "target_face_count",
+       700000
+      ]
+     ],
+     "help": "700k faces : maillage très détaillé, nettement plus lent et plus gourmand en VRAM."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "res",
+   "type": "select",
+   "label": "Résolution voxel",
+   "default": "1536",
+   "advanced": true,
+   "options": [
+    {
+     "value": "1024",
+     "label": "1024³ (plus rapide)",
+     "set": [
+      [
+       "94",
+       "target_resolution",
+       1024
+      ]
+     ],
+     "help": "1024³ : calcul voxel plus rapide et plus léger, avec moins de détail fin."
+    },
+    {
+     "value": "1536",
+     "label": "1536³",
+     "set": [
+      [
+       "94",
+       "target_resolution",
+       1536
+      ]
+     ],
+     "help": "1536³ : voxels plus fins, meilleure fidélité mais calcul plus long et plus de VRAM."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "3",
+     "seed"
+    ],
+    [
+     "12",
+     "seed"
+    ],
+    [
+     "18",
+     "seed"
+    ],
+    [
+     "23",
+     "seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "model-3d",
+ "workflow": "workflow.api.json",
+ "source": "3d_pixal3d_trellis2_image_to_model"
+}

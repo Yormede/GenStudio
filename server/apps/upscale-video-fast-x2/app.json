@@ -1,0 +1,45 @@
+{
+ "name": "Upscale vidéo rapide ×2",
+ "category": "Upscale",
+ "kind": "video",
+ "icon": "fast-forward",
+ "order": 42,
+ "description": "RelayVSR ×2 en 1 étape (ex. 768p → 1536p, ~2K).",
+ "estSeconds": 90,
+ "license": "voir modèle",
+ "timeoutMinutes": 60,
+ "inputs": [
+  {
+   "key": "video",
+   "type": "video",
+   "label": "Vidéo",
+   "required": true,
+   "bind": [
+    [
+     "1",
+     "file"
+    ]
+   ],
+   "help": "Vidéo d’entrée ; sa durée et sa définition augmentent le temps et la VRAM."
+  },
+  {
+   "key": "duration",
+   "type": "number",
+   "label": "Durée traitée (s)",
+   "default": 15,
+   "min": 1,
+   "max": 60,
+   "integer": true,
+   "bind": [
+    [
+     "202",
+     "duration"
+    ]
+   ],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  }
+ ],
+ "id": "upscale-video-fast-x2",
+ "workflow": "workflow.api.json",
+ "source": "utility_relayvsr_video_x2_upscale"
+}

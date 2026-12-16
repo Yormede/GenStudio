@@ -1,0 +1,27 @@
+﻿# Données, secrets et fichiers machine — jamais publiés
+data/
+secrets/
+logs/
+backups/
+dl_stage/
+bench/
+deploy/
+config.json
+*.db
+*.db-*
+*.sqlite
+*.log
+*.token
+*.pem
+.env*
+# Dépendances
+node_modules/
+# Briefs et rapports internes des agents
+TACHE_*.md
+RAPPORT_*.md
+SUIVI.md
+# Divers
+*.bak
+*.orig
+*.bak-tela
+Thumbs.db

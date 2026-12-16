@@ -1,0 +1,217 @@
+{
+ "name": "Vidéo 1080p UltraFrame",
+ "category": "Vidéo",
+ "kind": "video",
+ "icon": "film",
+ "order": 19,
+ "description": "MiniMax H3 + DWD UltraFrame — vidéo 1080p avec son en 3 étapes, sans décodeur VAE 5B. Le plus rapide en haute définition.",
+ "estSeconds": 100,
+ "license": "MiniMax H3 Community License (exclut UE/UK/US/KR) + DWD UltraFrame AGPL-3.0",
+ "timeoutMinutes": 60,
+ "inputs": [
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt (en anglais de préférence)",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "[Shot 1] Style, caméra, sujet, action. Dialogue : <d>[English] texte</d>",
+   "bind": [
+    [
+     "9",
+     "detailed_description"
+    ]
+   ],
+   "help": "Texte qui guide la génération ; sa longueur a peu d’effet sur le temps de rendu."
+  },
+  {
+   "key": "sound",
+   "type": "textarea",
+   "label": "Ambiance sonore",
+   "maxLength": 1000,
+   "default": "",
+   "placeholder": "Bruits, foley, ambiance…",
+   "bind": [
+    [
+     "9",
+     "overall_soundscape"
+    ]
+   ],
+   "help": "Décrit l’ambiance et les effets sonores ; n’a qu’un effet limité sur le temps de rendu."
+  },
+  {
+   "key": "music",
+   "type": "text",
+   "label": "Musique",
+   "maxLength": 500,
+   "default": "",
+   "advanced": true,
+   "placeholder": "Laisser vide pour aucune musique",
+   "bind": [
+    [
+     "9",
+     "non_diegetic_music"
+    ]
+   ],
+   "help": "Décrit la musique optionnelle ; vide pour aucune musique, coût quasi inchangé."
+  },
+  {
+   "key": "format",
+   "type": "select",
+   "label": "Format",
+   "default": "land1080",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "land1080",
+     "label": "16:9 1080p",
+     "set": [
+      [
+       "8",
+       "resolution_preset",
+       "RTX 3090 / 24GB Landscape 1080p (1920x1088 <- 1024x576)"
+      ]
+     ],
+     "help": "16:9 1080p : haute définition horizontale, netteté maximale ; plus lent et plus de VRAM que le 720p."
+    },
+    {
+     "value": "port1080",
+     "label": "9:16 1080p",
+     "set": [
+      [
+       "8",
+       "resolution_preset",
+       "RTX 3090 / 24GB Portrait 1080p (1088x1920 <- 576x1024)"
+      ]
+     ],
+     "help": "9:16 1080p : haute définition verticale ; même temps et VRAM que le 16:9 1080p."
+    },
+    {
+     "value": "fast720",
+     "label": "16:9 720p rapide",
+     "set": [
+      [
+       "8",
+       "resolution_preset",
+       "RTX 3090 / 24GB Fast 720p (1280x704 <- 640x352)"
+      ]
+     ],
+     "help": "16:9 720p rapide : moins de pixels, rendu plus rapide et moins de VRAM, détails plus doux."
+    }
+   ],
+   "bind": [],
+   "help": "Format et définition de sortie ; 1080p donne plus de détails mais consomme plus de temps et de VRAM que le 720p."
+  },
+  {
+   "key": "duration",
+   "type": "select",
+   "label": "Durée",
+   "default": "124",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "73",
+     "label": "3 s",
+     "set": [
+      [
+       "8",
+       "frames",
+       73
+      ]
+     ],
+     "help": "73 images (3 s) : le plus rapide et léger en VRAM, idéal pour tester."
+    },
+    {
+     "value": "124",
+     "label": "5 s",
+     "set": [
+      [
+       "8",
+       "frames",
+       124
+      ]
+     ],
+     "help": "124 images (5 s) : durée standard (~95 s en 1080p à chaud) ; bon compromis temps/VRAM."
+    },
+    {
+     "value": "192",
+     "label": "8 s",
+     "set": [
+      [
+       "8",
+       "frames",
+       192
+      ]
+     ],
+     "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
+    }
+   ],
+   "bind": [],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  },
+  {
+   "key": "mode",
+   "type": "select",
+   "label": "Qualité",
+   "default": "fast",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "draft",
+     "label": "Brouillon 2 étapes",
+     "set": [
+      [
+       "8",
+       "mode",
+       "1+1 Draft (2 steps — Ultra-Fast)"
+      ]
+     ],
+     "help": "2 étapes : le plus rapide pour tester le cadrage, détails plus simples ; VRAM identique."
+    },
+    {
+     "value": "fast",
+     "label": "Rapide 3 étapes",
+     "set": [
+      [
+       "8",
+       "mode",
+       "2+1 Fast (3 steps — Recommended)"
+      ]
+     ],
+     "help": "3 étapes : meilleur compromis qualité/vitesse en 1080p (~95 s pour 5 s à chaud) ; VRAM identique."
+    },
+    {
+     "value": "cinema",
+     "label": "Cinéma 4 étapes",
+     "set": [
+      [
+       "8",
+       "mode",
+       "3+1 Cinema (4 steps — Max Quality)"
+      ]
+     ],
+     "help": "4 étapes : finesse maximale d’image et de mouvement, ~30 % plus lent ; VRAM identique."
+    }
+   ],
+   "bind": [],
+   "help": "Nombre d’étapes UltraFrame : plus d’étapes améliorent la finesse et le temps, à VRAM identique."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "13",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "video-dwd",
+ "workflow": "workflow.api.json",
+ "source": "05_DWD_UltraFrame_RTX3090_24GB_Starter"
+}

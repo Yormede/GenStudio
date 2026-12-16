@@ -1,0 +1,292 @@
+{
+ "name": "Vidéo image → vidéo (tela)",
+ "category": "Vidéo",
+ "kind": "video",
+ "icon": "play",
+ "order": 19,
+ "engine": "tela",
+ "description": "MiniMax H3 FL2VA sur tela : anime une image de départ, avec une dernière image optionnelle.",
+ "estSeconds": 130,
+ "license": "tela BUSL-1.1 (gratuit < 1 M$ de CA) · MiniMax H3",
+ "timeoutMinutes": 60,
+ "tela": {
+  "server": {
+   "checkpoint": "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+  },
+  "request": {
+   "shift": "12/3"
+  }
+ },
+ "inputs": [
+  {
+   "key": "first_frame",
+   "type": "image",
+   "label": "Image de départ",
+   "required": true,
+   "tela": "first_frame",
+   "help": "Image d’entrée ; sa définition influence le temps de préparation et la VRAM."
+  },
+  {
+   "key": "last_frame",
+   "type": "image",
+   "label": "Dernière image (optionnelle)",
+   "optional": true,
+   "tela": "last_frame",
+   "help": "Image optionnelle ; si fournie, elle améliore le contrôle mais peut allonger l’encodage et utiliser plus de VRAM."
+  },
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt (en anglais de préférence)",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Décris le mouvement à partir de l'image…",
+   "tela": "prompt",
+   "help": "Décris plan, sujet, action et sons ; la longueur du texte a peu d’effet sur le temps et la VRAM."
+  },
+  {
+   "key": "size",
+   "type": "select",
+   "label": "Format",
+   "default": "1280x704",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "1280x704",
+     "label": "16:9 720p",
+     "tela": {
+      "request": {
+       "size": "1280x704"
+      }
+     },
+     "help": "16:9 720p : bon équilibre qualité/vitesse (≈ 107 s pour 5 s sur tela, ~0,9 MP/image) ; VRAM maîtrisée."
+    },
+    {
+     "value": "704x1280",
+     "label": "9:16 720p",
+     "tela": {
+      "request": {
+       "size": "704x1280"
+      }
+     },
+     "help": "9:16 720p vertical : même qualité, temps (≈ 107 s pour 5 s) et VRAM que le 16:9 720p."
+    },
+    {
+     "value": "864x480",
+     "label": "16:9 480p rapide",
+     "tela": {
+      "request": {
+       "size": "864x480"
+      }
+     },
+     "help": "16:9 480p rapide : idéal pour tester vite (≈ 52 s pour 3 s sur tela) ; moins de VRAM, moins de détails fins."
+    },
+    {
+     "value": "1920x1088",
+     "label": "16:9 1080p (lent)",
+     "tela": {
+      "request": {
+       "size": "1920x1088"
+      }
+     },
+     "help": "16:9 1080p : plus de détails, mais nettement plus lent sur tela et plus gourmand en VRAM (risque d’offload RAM)."
+    }
+   ],
+   "help": "Définition de sortie ; plus de pixels = image plus fine, mais temps et VRAM plus élevés."
+  },
+  {
+   "key": "duration",
+   "type": "select",
+   "label": "Durée",
+   "default": "124",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "73",
+     "label": "3 s",
+     "tela": {
+      "request": {
+       "frames": 73
+      }
+     },
+     "help": "73 images (3 s) : le plus rapide et léger en VRAM (≈ 52 s en 480p sur tela), idéal pour tester."
+    },
+    {
+     "value": "124",
+     "label": "5 s",
+     "tela": {
+      "request": {
+       "frames": 124
+      }
+     },
+     "help": "124 images (5 s) : durée standard (≈ 107 s en 720p sur tela) ; bon compromis temps/VRAM."
+    },
+    {
+     "value": "192",
+     "label": "8 s",
+     "tela": {
+      "request": {
+       "frames": 192
+      }
+     },
+     "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
+    },
+    {
+     "value": "243",
+     "label": "10 s",
+     "tela": {
+      "request": {
+       "frames": 243
+      }
+     },
+     "help": "243 images (10 s) : durée maximale, rendu très long et forte VRAM (risque d’offload en 720p/1080p)."
+    }
+   ],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  },
+  {
+   "key": "lora",
+   "type": "select",
+   "label": "LoRA / vitesse",
+   "default": "pika",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "pika",
+     "label": "Pika Flex 6 étapes",
+     "tela": {
+      "server": {
+       "lora": "pika_h3_flex_fl2va_comfy_bf16.safetensors:1:fold"
+      },
+      "request": {
+       "sampler": "lcm",
+       "knots": "1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0"
+      }
+     },
+     "help": "Pika Flex (6 étapes) : meilleur compromis qualité/vitesse, mouvements nets ; VRAM standard."
+    },
+    {
+     "value": "turbo8",
+     "label": "Turbo 8 étapes",
+     "tela": {
+      "server": {
+       "lora": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors:1:fold"
+      },
+      "request": {
+       "sampler": "res_multistep",
+       "steps": 8
+      }
+     },
+     "help": "Turbo 8 étapes : rapide, mais flou de mouvement possible sur les actions rapides ; VRAM standard."
+    },
+    {
+     "value": "dmad",
+     "label": "DMAD 6 étapes",
+     "tela": {
+      "server": {
+       "lora": "dmad_minimax_h3_4step_full_critic_comfyui.safetensors:1:fold"
+      },
+      "request": {
+       "sampler": "lcm",
+       "steps": 6
+      }
+     },
+     "help": "DMAD (6 étapes) : rapide, style alternatif à Pika Flex ; VRAM standard."
+    },
+    {
+     "value": "none",
+     "label": "Sans LoRA (14 étapes)",
+     "tela": {
+      "server": {
+       "lora": ""
+      },
+      "request": {
+       "sampler": "euler",
+       "steps": 14
+      }
+     },
+     "help": "Sans LoRA (14 étapes) : plus lent, mais plus fidèle au prompt et aux détails ; VRAM identique."
+    }
+   ],
+   "help": "Choix du LoRA et du nombre d’étapes ; changer de LoRA redémarre tela (~30 s). VRAM peu impactée."
+  },
+  {
+   "key": "model",
+   "type": "select",
+   "label": "Version du modèle",
+   "default": "int8",
+   "ui": "chips",
+   "advanced": true,
+   "bind": [],
+   "options": [
+    {
+     "value": "int8",
+     "label": "INT8",
+     "tela": {
+      "server": {
+       "checkpoint": "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+      }
+     },
+     "help": "INT8 : qualité de référence (meilleure fidélité), ~20 Go de VRAM."
+    },
+    {
+     "value": "w6a8",
+     "label": "W6A8 (5 Go de moins)",
+     "tela": {
+      "server": {
+       "checkpoint": "minimax_h3_fl2va_pruned_w6a8.safetensors"
+      }
+     },
+     "help": "W6A8 : ~5 Go de VRAM en moins (limite l’offload RAM), léger compromis de qualité ; temps proche."
+    }
+   ],
+   "help": "Quantification des poids ; W6A8 économise ~5 Go de VRAM. Changer de version redémarre tela (~30 s)."
+  },
+  {
+   "key": "spark",
+   "type": "select",
+   "label": "Attention creuse (Spark)",
+   "default": "on",
+   "ui": "chips",
+   "advanced": true,
+   "bind": [],
+   "options": [
+    {
+     "value": "on",
+     "label": "Activée (plus rapide)",
+     "tela": {
+      "request": {
+       "spark": "on"
+      }
+     },
+     "help": "Activée : plus rapide et un peu moins de VRAM ; repli dense automatique si la taille ne convient pas."
+    },
+    {
+     "value": "off",
+     "label": "Désactivée",
+     "tela": {
+      "request": {
+       "spark": "off"
+      }
+     },
+     "help": "Désactivée : attention dense complète, plus lente et plus gourmande en VRAM ; léger gain de fidélité possible."
+    }
+   ],
+   "help": "Attention creuse (Spark) : accélère le rendu et réduit un peu la VRAM quand la taille le permet."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "tela": "seed",
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "video-tela-i2v",
+ "workflow": "workflow.api.json"
+}

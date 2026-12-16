@@ -1,0 +1,251 @@
+{
+ "id": "video-tela-dub",
+ "name": "Doubler une vidéo (tela)",
+ "category": "Vidéo",
+ "kind": "video",
+ "icon": "volume",
+ "order": 24,
+ "engine": "tela",
+ "description": "Génère une nouvelle piste audio sur tela tout en conservant le flux vidéo source sans le réencoder.",
+ "estSeconds": 140,
+ "license": "tela BUSL-1.1 (gratuit < 1 M$ de CA) · MiniMax H3",
+ "timeoutMinutes": 60,
+ "tela": {
+  "server": {
+   "checkpoint": "minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+  },
+  "request": {
+   "shift": "12/3",
+   "audio": "generate"
+  }
+ },
+ "inputs": [
+  {
+   "key": "video",
+   "type": "video",
+   "label": "Vidéo à doubler",
+   "required": true,
+   "tela": "dub",
+   "help": "La vidéo est verrouillée et son flux image est recopié sans réencodage ; seul l'audio est généré."
+  },
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Description audio (anglais de préférence)",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Décris la nouvelle ambiance, les voix et les sons…",
+   "tela": "prompt",
+   "help": "Décris uniquement le son voulu (dialogues, ambiance, effets) ; ne modifie pas l’image et a peu d’effet sur le temps et la VRAM."
+  },
+  {
+   "key": "size",
+   "type": "select",
+   "label": "Format de référence",
+   "default": "864x480",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "864x480",
+     "label": "16:9 480p",
+     "tela": {
+      "request": {
+       "size": "864x480"
+      }
+     },
+     "help": "Référence 480p : le plus rapide et léger en VRAM, suffisant pour un doublage court."
+    },
+    {
+     "value": "1280x704",
+     "label": "16:9 720p",
+     "tela": {
+      "request": {
+       "size": "1280x704"
+      }
+     },
+     "help": "Référence 16:9 720p (~0,9 MP) : meilleure analyse visuelle que le 480p, mais plus lent et plus de VRAM."
+    },
+    {
+     "value": "704x1280",
+     "label": "9:16 720p",
+     "tela": {
+      "request": {
+       "size": "704x1280"
+      }
+     },
+     "help": "Référence verticale 9:16 720p : même coût temps et VRAM que le 16:9 720p."
+    }
+   ],
+   "help": "Définition de référence fournie au modèle (à assortir à la vidéo) ; plus elle est élevée, plus le temps et la VRAM augmentent."
+  },
+  {
+   "key": "duration",
+   "type": "select",
+   "label": "Durée audio",
+   "default": "73",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "73",
+     "label": "3 s",
+     "tela": {
+      "request": {
+       "frames": 73
+      }
+     },
+     "help": "73 images (3 s) : le plus rapide et léger en VRAM ; à assortir à une vidéo de 3 s."
+    },
+    {
+     "value": "124",
+     "label": "5 s",
+     "tela": {
+      "request": {
+       "frames": 124
+      }
+     },
+     "help": "124 images (5 s) : temps et VRAM moyens ; à assortir à une vidéo de 5 s."
+    },
+    {
+     "value": "192",
+     "label": "8 s",
+     "tela": {
+      "request": {
+       "frames": 192
+      }
+     },
+     "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
+    }
+   ],
+   "help": "Durée à doubler ; garde idéalement la longueur de la vidéo source."
+  },
+  {
+   "key": "lora",
+   "type": "select",
+   "label": "LoRA / vitesse",
+   "default": "pika",
+   "ui": "chips",
+   "bind": [],
+   "options": [
+    {
+     "value": "pika",
+     "label": "Pika Flex 6 étapes",
+     "tela": {
+      "server": {
+       "lora": "pika_h3_flex_ref2va_comfy_bf16.safetensors:1:fold"
+      },
+      "request": {
+       "sampler": "lcm",
+       "knots": "1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0"
+      }
+     },
+     "help": "Pika Flex (6 étapes) : meilleur compromis qualité/vitesse, mouvements nets ; VRAM standard."
+    },
+    {
+     "value": "turbo4",
+     "label": "Turbo 4 étapes",
+     "tela": {
+      "server": {
+       "lora": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors:1:fold"
+      },
+      "request": {
+       "sampler": "res_multistep",
+       "steps": 4
+      }
+     },
+     "help": "Turbo 4 étapes : le plus rapide, mais flou de mouvement et perte de détails possibles ; VRAM standard."
+    },
+    {
+     "value": "none",
+     "label": "Sans LoRA (14 étapes)",
+     "tela": {
+      "server": {
+       "lora": ""
+      },
+      "request": {
+       "sampler": "euler",
+       "steps": 14
+      }
+     },
+     "help": "Sans LoRA (14 étapes) : plus lent, mais plus fidèle au prompt et aux détails ; VRAM identique."
+    }
+   ],
+   "help": "Choix du LoRA et du nombre d’étapes ; changer de LoRA redémarre tela (~30 s). VRAM peu impactée."
+  },
+  {
+   "key": "model",
+   "type": "select",
+   "label": "Version du modèle",
+   "default": "int8",
+   "ui": "chips",
+   "advanced": true,
+   "bind": [],
+   "options": [
+    {
+     "value": "int8",
+     "label": "INT8",
+     "tela": {
+      "server": {
+       "checkpoint": "minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+      }
+     },
+     "help": "INT8 : qualité de référence (meilleure fidélité), ~20 Go de VRAM."
+    },
+    {
+     "value": "w6a8",
+     "label": "W6A8 (5 Go de moins)",
+     "tela": {
+      "server": {
+       "checkpoint": "minimax_h3_ref2va_pruned_w6a8.safetensors"
+      }
+     },
+     "help": "W6A8 : ~5 Go de VRAM en moins (limite l’offload RAM), léger compromis de qualité ; temps proche."
+    }
+   ],
+   "help": "Quantification des poids ; W6A8 économise ~5 Go de VRAM. Changer de version redémarre tela (~30 s)."
+  },
+  {
+   "key": "spark",
+   "type": "select",
+   "label": "Attention creuse (Spark)",
+   "default": "on",
+   "ui": "chips",
+   "advanced": true,
+   "bind": [],
+   "options": [
+    {
+     "value": "on",
+     "label": "Activée (plus rapide)",
+     "tela": {
+      "request": {
+       "spark": "on"
+      }
+     },
+     "help": "Activée : plus rapide et un peu moins de VRAM ; repli dense automatique si la taille ne convient pas."
+    },
+    {
+     "value": "off",
+     "label": "Désactivée",
+     "tela": {
+      "request": {
+       "spark": "off"
+      }
+     },
+     "help": "Désactivée : attention dense complète, plus lente et plus gourmande en VRAM ; léger gain de fidélité possible."
+    }
+   ],
+   "help": "Attention creuse (Spark) : accélère le rendu et réduit un peu la VRAM quand la taille le permet."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "tela": "seed",
+   "help": "Vide = aléatoire ; fixe pour reproduire une ambiance."
+  }
+ ],
+ "workflow": "workflow.api.json"
+}

@@ -1,0 +1,110 @@
+{
+ "name": "Éditer (rapide)",
+ "category": "Image",
+ "kind": "image",
+ "icon": "zap",
+ "order": 13,
+ "description": "Qwen-Image 2.1 Turbo Edit — retouche rapide par instruction.",
+ "estSeconds": 20,
+ "license": "Qwen Research License",
+ "inputs": [
+  {
+   "key": "image",
+   "type": "image",
+   "label": "Image à éditer",
+   "required": true,
+   "bind": [
+    [
+     "470",
+     "image"
+    ]
+   ],
+   "help": "Image d’entrée ; sa définition influence le temps de préparation et la VRAM."
+  },
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Instruction",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Ex. : passe la scène de nuit, éclairage lunaire…",
+   "bind": [
+    [
+     "459:500",
+     "prompt"
+    ],
+    [
+     "459:484",
+     "on_false"
+    ]
+   ],
+   "help": "Texte qui guide la génération ; sa longueur a peu d’effet sur le temps de rendu."
+  },
+  {
+   "key": "enhance",
+   "type": "boolean",
+   "label": "Améliorer l'instruction (IA)",
+   "default": false,
+   "setTrue": [
+    [
+     "459:484",
+     "switch",
+     true
+    ]
+   ],
+   "setFalse": [
+    [
+     "459:484",
+     "switch",
+     false
+    ]
+   ],
+   "bind": [],
+   "pruneFalse": [
+    "459:500",
+    "459:477",
+    "459:479"
+   ],
+   "help": "Améliore automatiquement le prompt avec l’IA ; ajoute un modèle et du temps de rendu."
+  },
+  {
+   "key": "transparent",
+   "type": "boolean",
+   "label": "Fond transparent (PNG alpha)",
+   "default": false,
+   "setTrue": [
+    [
+     "461",
+     "format.channels",
+     "RGBA (4 channels)"
+    ]
+   ],
+   "setFalse": [
+    [
+     "461",
+     "format.channels",
+     "RGB (3 channels)"
+    ]
+   ],
+   "bind": [],
+   "help": "Produit un PNG avec transparence ; temps et VRAM légèrement supérieurs."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "459:504",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "image-edit-turbo",
+ "workflow": "workflow.api.json",
+ "source": "image_qwen_image_2_1_turbo_image_edit"
+}

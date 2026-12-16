@@ -1,0 +1,453 @@
+{
+ "2": {
+  "inputs": {
+   "value": "integrated_multimodal_description: [Shot 1] 2D-animated, traditional cel animation style, a wide shot frames a red-haired anime girl in a white jacket and black shorts sprinting across a sunlit concrete rooftop. The camera tracks her at fast speed as she plants one hand on a metal air-conditioning unit, vaults cleanly over it, and launches off the building ledge. She tucks into a rapid forward flip across the open gap between two buildings, her hair and jacket whipping sharply in the wind. She lands on the opposite rooftop, drops into a quick shoulder roll, and springs straight back into a full sprint.\n\noverall_soundscape: Wind rushes past as rapid sneakers pound across concrete. A sharp palm slap hits the metal unit, followed by a loud whoosh of air during the leap, a heavy landing thud, scraping fabric during the roll, and fast running footsteps resuming.\n\nnon_diegetic_music: Fast-tempo snare and kick drums paired with a rapid electric bassline, accented by a sharp crash cymbal hit as she lands."
+  },
+  "class_type": "PrimitiveStringMultiline",
+  "_meta": {
+   "title": "Prompt (T2V / I2V)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "3": {
+  "inputs": {
+   "aspect_ratio": "16:9 (Widescreen)",
+   "megapixels": 0.25,
+   "multiple": 32
+  },
+  "class_type": "ResolutionSelector",
+  "_meta": {
+   "title": "Resolution (MP, 32px Snap)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "4": {
+  "inputs": {
+   "value": 3
+  },
+  "class_type": "PrimitiveFloat",
+  "_meta": {
+   "title": "Duration (Seconds)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "5": {
+  "inputs": {
+   "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+   "values.a": [
+    "4",
+    0
+   ]
+  },
+  "class_type": "ComfyMathExpression",
+  "_meta": {
+   "title": "Snap Frames (17k+5)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "6": {
+  "inputs": {
+   "clip_name": "qwen_3_vl_32b_fp8.safetensors",
+   "type": "minimax",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "Text Encoder (Native Qwen3-VL)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "7": {
+  "inputs": {
+   "vae_name": "minimax_h3_sol_vae_int8_convrot.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Video VAE (Sol-H3-VAE Fast)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "8": {
+  "inputs": {
+   "vae_name": "minimax_h3_audio_vae_fp32_comfy.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Audio VAE",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "9": {
+  "inputs": {
+   "unet_name": "Minimax-H3-Hybrid-DMAD-PDMD_int8.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "MiniMax H3 UNET",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "10": {
+  "inputs": {
+   "prompt": [
+    "2",
+    0
+   ],
+   "width": [
+    "3",
+    0
+   ],
+   "height": [
+    "3",
+    1
+   ],
+   "length": [
+    "5",
+    1
+   ],
+   "clip": [
+    "6",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3ImageToVideo",
+  "_meta": {
+   "title": "MiniMax H3 Conditioning & Empty Latent",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "11": {
+  "inputs": {
+   "attention_mode": "auto_spark",
+   "spark_keep_percent": 10,
+   "spark_min_tokens": 8192,
+   "ref_sparsity": "exact_kv_and_rows",
+   "bypass_lora": "none",
+   "bypass_lora_strength": 1,
+   "pass2_refiner_lora": "none",
+   "pass2_refiner_strength": 0.7,
+   "pass2_max_sigma": 0.9,
+   "block_cache": "balanced",
+   "fp16_accumulation": true,
+   "spark_dense_blocks": "39-42, 49",
+   "auto_oom_guard": true,
+   "model": [
+    "9",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3FastPatch",
+  "_meta": {
+   "title": "MiniMax H3 Fast Patch (Shared Pass 1 & 2)"
+  }
+ },
+ "12": {
+  "inputs": {
+   "model": [
+    "11",
+    0
+   ],
+   "conditioning": [
+    "10",
+    0
+   ]
+  },
+  "class_type": "BasicGuider",
+  "_meta": {
+   "title": "Pass 1 Guider",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "13": {
+  "inputs": {
+   "scheduler": "beta",
+   "total_steps": 12,
+   "inject": 1,
+   "skip_if_unmasked": false,
+   "model": [
+    "11",
+    0
+   ],
+   "samples": [
+    "10",
+    1
+   ]
+  },
+  "class_type": "MiniMaxH3UpscaleSchedule",
+  "_meta": {
+   "title": "Pass 1 Schedule (beta 12 + balanced cache)",
+   "cnr_id": "h3_latent_4x_tools"
+  }
+ },
+ "14": {
+  "inputs": {
+   "sampler_name": "res_multistep"
+  },
+  "class_type": "KSamplerSelect",
+  "_meta": {
+   "title": "Pass 1 Sampler (res_multistep)",
+   "cnr_id": "comfy-core",
+   "ver": "0.18.0"
+  }
+ },
+ "15": {
+  "inputs": {
+   "noise_seed": 2026120501
+  },
+  "class_type": "RandomNoise",
+  "_meta": {
+   "title": "Seed (Shared Pass 1 & 2)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "16": {
+  "inputs": {
+   "noise": [
+    "15",
+    0
+   ],
+   "guider": [
+    "12",
+    0
+   ],
+   "sampler": [
+    "14",
+    0
+   ],
+   "sigmas": [
+    "13",
+    0
+   ],
+   "latent_image": [
+    "10",
+    1
+   ]
+  },
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Pass 1 Sample (Base Video + Audio)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "18": {
+  "inputs": {
+   "checkpoint": "minimax_h3_temporal_upscaler_4x_desmear_v2_bf16.safetensors",
+   "motion_mode": "auto_adaptive_4x (1x/2x/3x/4x)",
+   "spatial_scale": 1,
+   "spatial_checkpoint": "auto",
+   "manual_ranges": "",
+   "four_x_method": "auto",
+   "latent_sharpen": 0,
+   "hold_map_override": "",
+   "samples": [
+    "16",
+    0
+   ],
+   "conditioning": [
+    "10",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3TemporalUpscaler",
+  "_meta": {
+   "title": "MiniMax H3 Temporal Upscaler (De-Smear)"
+  }
+ },
+ "19": {
+  "inputs": {
+   "handle_blocks": 1,
+   "samples": [
+    "18",
+    0
+   ],
+   "conditioning": [
+    "18",
+    1
+   ]
+  },
+  "class_type": "MiniMaxH3CropMotionWindow",
+  "_meta": {
+   "title": "MiniMax H3 Crop Motion Window"
+  }
+ },
+ "20": {
+  "inputs": {
+   "scheduler": "distilled_2step",
+   "total_steps": 12,
+   "inject": 0.42,
+   "skip_if_unmasked": true,
+   "model": [
+    "11",
+    0
+   ],
+   "samples": [
+    "19",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3UpscaleSchedule",
+  "_meta": {
+   "title": "MiniMax H3 Pass-2 Schedule (Auto-Skip)"
+  }
+ },
+ "21": {
+  "inputs": {
+   "model": [
+    "11",
+    0
+   ],
+   "conditioning": [
+    "19",
+    1
+   ]
+  },
+  "class_type": "BasicGuider",
+  "_meta": {
+   "title": "Pass 2 Guider",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "22": {
+  "inputs": {
+   "noise": [
+    "15",
+    0
+   ],
+   "guider": [
+    "21",
+    0
+   ],
+   "sampler": [
+    "28",
+    0
+   ],
+   "sigmas": [
+    "20",
+    0
+   ],
+   "latent_image": [
+    "19",
+    0
+   ]
+  },
+  "class_type": "SamplerCustomAdvanced",
+  "_meta": {
+   "title": "Pass 2 Sample (2-Step Repair / 0-Step Skip)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "23": {
+  "inputs": {
+   "full_samples": [
+    "18",
+    0
+   ],
+   "sampled_crop": [
+    "22",
+    0
+   ],
+   "stitch_plan": [
+    "19",
+    2
+   ]
+  },
+  "class_type": "MiniMaxH3MergeMotionWindow",
+  "_meta": {
+   "title": "MiniMax H3 Merge Motion Window"
+  }
+ },
+ "24": {
+  "inputs": {
+   "hold_map": [
+    "18",
+    2
+   ],
+   "trim_tail_padding": true,
+   "unload_models_first": true,
+   "post_sharpen": 0.06,
+   "samples": [
+    "23",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ]
+  },
+  "class_type": "MiniMaxH3TemporalVAEDecode",
+  "_meta": {
+   "title": "MiniMax H3 Temporal VAE Decode"
+  }
+ },
+ "25": {
+  "inputs": {
+   "samples": [
+    "16",
+    0
+   ],
+   "vae": [
+    "8",
+    0
+   ]
+  },
+  "class_type": "VAEDecodeAudio",
+  "_meta": {
+   "title": "Pass-1 Native Audio Decode",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "26": {
+  "inputs": {
+   "fps": 24,
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none",
+   "images": [
+    "24",
+    0
+   ],
+   "audio": [
+    "25",
+    0
+   ]
+  },
+  "class_type": "CreateVideo",
+  "_meta": {
+   "title": "Combine Video + Audio (24fps)",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "27": {
+  "inputs": {
+   "filename_prefix": "minimax_h3/01_temporal_example",
+   "format": "mp4",
+   "format.codec": "auto",
+   "codec": "auto",
+   "video": [
+    "26",
+    0
+   ]
+  },
+  "class_type": "SaveVideo",
+  "_meta": {
+   "title": "Save Final MP4",
+   "cnr_id": "comfy-core"
+  }
+ },
+ "28": {
+  "inputs": {
+   "s_noise": 1
+  },
+  "class_type": "MiniMaxH3DMADReNoiseSampler",
+  "_meta": {
+   "title": "Pass 2 Sampler (DMAD Re-Noise)",
+   "cnr_id": "h3_latent_4x_tools"
+  }
+ }
+}

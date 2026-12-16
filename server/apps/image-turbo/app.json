@@ -1,0 +1,201 @@
+{
+ "name": "Image rapide",
+ "category": "Image",
+ "kind": "image",
+ "icon": "sparkles",
+ "order": 10,
+ "description": "Qwen-Image 2.1 Turbo — texte vers image en quelques secondes.",
+ "estSeconds": 15,
+ "license": "Qwen Research License",
+ "inputs": [
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Décris l'image…",
+   "bind": [
+    [
+     "459:471",
+     "prompt"
+    ],
+    [
+     "459:474",
+     "on_false"
+    ]
+   ],
+   "help": "Texte qui guide la génération ; sa longueur a peu d’effet sur le temps de rendu."
+  },
+  {
+   "key": "aspect",
+   "type": "select",
+   "label": "Format",
+   "default": "1:1 (Square)",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "16:9 (Widescreen)",
+     "label": "16:9",
+     "help": "16:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "9:16 (Portrait Widescreen)",
+     "label": "9:16",
+     "help": "9:16 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "1:1 (Square)",
+     "label": "1:1",
+     "help": "1:1 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "4:3 (Standard)",
+     "label": "4:3",
+     "help": "4:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:4 (Portrait Standard)",
+     "label": "3:4",
+     "help": "3:4 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:2 (Photo)",
+     "label": "3:2",
+     "help": "3:2 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "2:3 (Portrait Photo)",
+     "label": "2:3",
+     "help": "2:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "21:9 (Ultrawide)",
+     "label": "21:9",
+     "help": "21:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    }
+   ],
+   "bind": [
+    [
+     "13",
+     "aspect_ratio"
+    ]
+   ],
+   "help": "Cadrage de sortie ; à définition égale, la consommation mémoire change peu."
+  },
+  {
+   "key": "size",
+   "type": "select",
+   "label": "Définition",
+   "default": "1",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "1",
+     "label": "1 MP",
+     "set": [
+      [
+       "13",
+       "megapixels",
+       1
+      ]
+     ],
+     "help": "1 MP : rendu plus rapide et économe en VRAM."
+    },
+    {
+     "value": "2",
+     "label": "2 MP",
+     "set": [
+      [
+       "13",
+       "megapixels",
+       2
+      ]
+     ],
+     "help": "2 MP : plus de détail, environ proportionnellement plus de temps et de VRAM."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "enhance",
+   "type": "boolean",
+   "label": "Améliorer le prompt (IA)",
+   "default": false,
+   "setTrue": [
+    [
+     "459:474",
+     "switch",
+     true
+    ]
+   ],
+   "setFalse": [
+    [
+     "459:474",
+     "switch",
+     false
+    ]
+   ],
+   "bind": [],
+   "pruneFalse": [
+    "459:471",
+    "459:473",
+    "459:475"
+   ],
+   "help": "Améliore automatiquement le prompt avec l’IA ; ajoute un modèle et du temps de rendu."
+  },
+  {
+   "key": "transparent",
+   "type": "boolean",
+   "label": "Fond transparent (PNG alpha)",
+   "default": false,
+   "setTrue": [
+    [
+     "461",
+     "format.channels",
+     "RGBA (4 channels)"
+    ]
+   ],
+   "setFalse": [
+    [
+     "461",
+     "format.channels",
+     "RGB (3 channels)"
+    ]
+   ],
+   "bind": [],
+   "help": "Produit un PNG avec transparence ; temps et VRAM légèrement supérieurs."
+  },
+  {
+   "key": "negative",
+   "type": "text",
+   "label": "Prompt négatif",
+   "advanced": true,
+   "bind": [
+    [
+     "459:452",
+     "negative_prompt"
+    ]
+   ],
+   "help": "Éléments à éviter ; coût négligeable, utile pour limiter les défauts visuels."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "459:488",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "image-turbo",
+ "workflow": "workflow.api.json",
+ "source": "image_qwen_image_2_1_turbo_t2i"
+}

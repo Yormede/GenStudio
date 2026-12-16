@@ -1,0 +1,197 @@
+{
+ "source": "video_ltx2_5_t2v",
+ "name": "Vidéo LTX (texte)",
+ "order": 25,
+ "icon": "film",
+ "description": "LTX-2.5 distillé — vidéo + son, sans exclusion géographique, jusqu'à 20 s.",
+ "inputs": [
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt",
+   "required": true,
+   "maxLength": 4000,
+   "placeholder": "Plan, action, caméra, sons…",
+   "bind": [
+    [
+     "405:376",
+     "value"
+    ]
+   ],
+   "help": "Texte qui guide la génération ; sa longueur a peu d’effet sur le temps de rendu."
+  },
+  {
+   "key": "aspect",
+   "type": "select",
+   "label": "Format",
+   "default": "16:9 (Widescreen)",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "16:9 (Widescreen)",
+     "label": "16:9",
+     "help": "16:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "9:16 (Portrait Widescreen)",
+     "label": "9:16",
+     "help": "9:16 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "1:1 (Square)",
+     "label": "1:1",
+     "help": "1:1 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "4:3 (Standard)",
+     "label": "4:3",
+     "help": "4:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:4 (Portrait Standard)",
+     "label": "3:4",
+     "help": "3:4 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "3:2 (Photo)",
+     "label": "3:2",
+     "help": "3:2 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "2:3 (Portrait Photo)",
+     "label": "2:3",
+     "help": "2:3 : cadrage de sortie ; à définition égale, le temps varie peu."
+    },
+    {
+     "value": "21:9 (Ultrawide)",
+     "label": "21:9",
+     "help": "21:9 : cadrage de sortie ; à définition égale, le temps varie peu."
+    }
+   ],
+   "bind": [
+    [
+     "409",
+     "aspect_ratio"
+    ]
+   ],
+   "help": "Cadrage de sortie ; à définition égale, la consommation mémoire change peu."
+  },
+  {
+   "key": "quality",
+   "type": "select",
+   "label": "Définition",
+   "default": "final",
+   "ui": "chips",
+   "options": [
+    {
+     "value": "draft",
+     "label": "Brouillon ~0,5 MP",
+     "set": [
+      [
+       "409",
+       "megapixels",
+       0.5
+      ]
+     ],
+     "help": "Brouillon : moins de pixels, rendu plus rapide et moins de VRAM."
+    },
+    {
+     "value": "final",
+     "label": "Final ~0,9 MP",
+     "set": [
+      [
+       "409",
+       "megapixels",
+       0.9
+      ]
+     ],
+     "help": "Qualité finale : plus de détail, temps et VRAM plus élevés."
+    }
+   ],
+   "bind": [],
+   "help": "Définition ou niveau de détail ; plus élevé donne un meilleur rendu mais consomme plus de temps et de VRAM."
+  },
+  {
+   "key": "duration",
+   "type": "number",
+   "label": "Durée (s)",
+   "default": 5,
+   "min": 2,
+   "max": 20,
+   "integer": true,
+   "ui": "slider",
+   "bind": [
+    [
+     "405:362",
+     "value"
+    ]
+   ],
+   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+  },
+  {
+   "key": "enhance",
+   "type": "boolean",
+   "label": "Améliorer le prompt (IA)",
+   "default": false,
+   "setTrue": [
+    [
+     "405:383",
+     "value",
+     true
+    ]
+   ],
+   "setFalse": [
+    [
+     "405:383",
+     "value",
+     false
+    ]
+   ],
+   "pruneFalse": [
+    "405:380",
+    "405:393"
+   ],
+   "bind": [],
+   "help": "Améliore automatiquement le prompt avec l’IA ; ajoute un modèle et du temps de rendu."
+  },
+  {
+   "key": "negative",
+   "type": "text",
+   "label": "Prompt négatif",
+   "advanced": true,
+   "default": "cartoon, childish, ugly, blurry",
+   "bind": [
+    [
+     "405:373",
+     "text"
+    ]
+   ],
+   "help": "Éléments à éviter ; coût négligeable, utile pour limiter les défauts visuels."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "405:338",
+     "noise_seed"
+    ],
+    [
+     "405:339",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  }
+ ],
+ "id": "ltx-t2v",
+ "category": "Vidéo",
+ "kind": "video",
+ "estSeconds": 120,
+ "license": "LTX-2 Community License",
+ "timeoutMinutes": 60,
+ "workflow": "workflow.api.json"
+}

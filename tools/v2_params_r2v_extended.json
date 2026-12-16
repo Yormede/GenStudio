@@ -1,0 +1,12 @@
+{
+  "refs": [],
+  "ref_videos": [],
+  "audio_ref": null,
+  "prompt": "<Picture 1> through <Picture 9> are ordered visual references. <Video 1> supplies a slow cinematic camera move and <Video 2> supplies rain ambience; <Audio 1> guides the voice tone. A lone armored knight stands still in a rain-soaked stone courtyard, turns slightly toward the camera, rain falling steadily, stable identity, cinematic lighting.",
+  "size": "864x480",
+  "duration": "73",
+  "lora": "pika",
+  "model": "int8",
+  "spark": "on",
+  "seed": 424250
+}
