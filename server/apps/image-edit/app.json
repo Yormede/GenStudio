@@ -1,6 +1,6 @@
 {
  "name": "Éditer une image",
- "category": "Image",
+ "category": "image",
  "kind": "image",
  "icon": "wand",
  "order": 12,
@@ -136,5 +136,36 @@
  ],
  "id": "image-edit",
  "workflow": "workflow.api.json",
- "source": "image_qwen_image_2_1_image_edit"
+ "source": "image_qwen_image_2_1_image_edit",
+ "task": "edit-image",
+ "taskLabel": "Modifier une image",
+ "modelLabel": "Qwen-Image 2.1 Edit",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "Qwen-Image 2.1 Edit",
+   "simple": [
+    "image",
+    "image2",
+    "prompt"
+   ],
+   "formats": [],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "steps",
+    "presets": {
+     "rapide": 10,
+     "equilibre": 25,
+     "qualite": 50
+    }
+   },
+   "notes": [
+    "Sortie fixe : 1024×1024."
+   ]
+  }
+ }
 }

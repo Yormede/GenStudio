@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { db } from './db.mjs';
 import { config } from './config.mjs';
-import { getApp, buildPrompt, getModelCatalog, MEDIA_TYPES } from './apps.mjs';
+import { getApp, buildPrompt, getModelCatalog, capabilityFor, applyTransform, MEDIA_TYPES } from './apps.mjs';
 import { bus, comfyAlive } from './comfy.mjs';
 import { telaRuntime, telaKey, telaAlive } from './tela.mjs';
 import { getComfyRuntime, summaryFromPrompt } from './runtime.mjs';
@@ -154,6 +154,10 @@ function frameCount(app, params, kind) {
   }
   const duration = Number(params.duration);
   if (Number.isFinite(duration) && duration > 0) {
+    const cap = capabilityFor(app.manifest);
+    if (cap?.duration?.frameRule === '17k+5' || cap?.duration?.transform === 'secondsToH3Frames') {
+      return applyTransform('secondsToH3Frames', duration);
+    }
     if (app.manifest.engine === 'tela') return Math.round(duration);
     if (app.manifest.kind === 'video' && appId !== 'video-dwd') return Math.max(1, Math.round(duration * 24));
   }

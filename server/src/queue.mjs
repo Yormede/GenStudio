@@ -9,11 +9,17 @@ import {
 } from './comfy.mjs';
 import { ensureTela, stopTela, buildTela, submitTela, pollTela, cancelTela, downloadTela } from './tela.mjs';
 import { noteComfyPrompt } from './runtime.mjs';
+import {
+  llmPriority, gpuLlmActive, llmGpuReserved, deferGpuLlmForGeneration, canResumeDeferredLlm, resumeDeferredLlm, stopLlm,
+} from './llm.mjs';
+import { generationArbitration, shouldResumeLlm } from './gpu-arbitration.mjs';
 
 // Server states: online (runs jobs) | paused (keeps queue, ComfyUI stays loaded) | offline (ComfyUI killed, VRAM free)
 export const getState = () => getSetting('server_state', 'online');
 let active = null; // { job, promptId, telaId, cancelled, engine }
+let busy = false;
 export const activeJob = () => active?.job || null;
+export const isWorkerBusy = () => busy;
 
 export function hasQueuedTelaJob() {
   const job = nextJob();
@@ -34,6 +40,7 @@ export async function setState(state, actorId = null) {
     if (active) await interruptActive('Serveur coupé (mode jeu)', true);
     await stopComfy();
     await stopTela();
+    await stopLlm();
   }
   emitQueue();
   return state;
@@ -249,16 +256,35 @@ function recordDuration(appId, seconds) {
 export function startWorker() {
   // Jobs left "running" by a crash go back to the queue.
   db.prepare(`UPDATE jobs SET status='queued', progress=0, stage=NULL WHERE status='running'`).run();
-  let busy = false;
   let startFailures = 0;
   setInterval(async () => {
     if (busy || active || getState() !== 'online') return;
     const job = nextJob();
-    if (!job) return;
+    if (!job) {
+      if (!shouldResumeLlm({ canResume: canResumeDeferredLlm(), priority: llmPriority(), queued: false })) return;
+      busy = true;
+      try {
+        await resumeDeferredLlm({ allowGpu: () => true });
+      } catch (e) {
+        console.error('[llm] reprise impossible :', e.message);
+      } finally {
+        busy = false;
+      }
+      return;
+    }
+    if (llmGpuReserved()) return;
     busy = true;
     try {
       const app = getApp(job.app_id);
       const isTela = app?.manifest.engine === 'tela';
+      const arbitration = generationArbitration({ gpuLlmActive: gpuLlmActive(), priority: llmPriority() });
+      if (arbitration === 'wait') return;
+      if (arbitration === 'stop-llm') {
+        setJob(job.id, { stage: 'Libération du GPU (LLM)' });
+        emitQueue();
+        await deferGpuLlmForGeneration();
+        if (gpuLlmActive()) return;
+      }
       if (!isTela && !(await comfyAlive(true))) {
         await stopTela();   // tela and ComfyUI never share the GPU
         setJob(job.id, { stage: 'Démarrage de ComfyUI…' }); emitQueue();

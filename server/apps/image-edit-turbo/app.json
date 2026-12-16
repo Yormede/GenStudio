@@ -1,6 +1,6 @@
 {
  "name": "Éditer (rapide)",
- "category": "Image",
+ "category": "image",
  "kind": "image",
  "icon": "zap",
  "order": 13,
@@ -106,5 +106,32 @@
  ],
  "id": "image-edit-turbo",
  "workflow": "workflow.api.json",
- "source": "image_qwen_image_2_1_turbo_image_edit"
+ "source": "image_qwen_image_2_1_turbo_image_edit",
+ "task": "edit-image",
+ "taskLabel": "Modifier une image",
+ "modelLabel": "Qwen-Image 2.1 Turbo Edit",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "Qwen-Image 2.1 Turbo Edit",
+   "simple": [
+    "image",
+    "prompt"
+   ],
+   "formats": [],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Ce mode a un seul niveau de qualité."
+   },
+   "notes": [
+    "Sortie fixe : 1024×1024."
+   ]
+  }
+ }
 }

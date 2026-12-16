@@ -1,6 +1,6 @@
 {
  "name": "Objet 3D",
- "category": "3D",
+ "category": "image",
  "kind": "3d",
  "icon": "cube",
  "order": 30,
@@ -168,5 +168,32 @@
  ],
  "id": "model-3d",
  "workflow": "workflow.api.json",
- "source": "3d_pixal3d_trellis2_image_to_model"
+ "source": "3d_pixal3d_trellis2_image_to_model",
+ "task": "create-3d",
+ "taskLabel": "Créer un objet 3D",
+ "modelLabel": "TRELLIS.2 ou Pixal3D",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "TRELLIS.2 ou Pixal3D",
+   "simple": [
+    "image",
+    "engine"
+   ],
+   "formats": [],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "detail",
+    "presets": {
+     "rapide": "low",
+     "equilibre": "game",
+     "qualite": "high"
+    }
+   }
+  }
+ }
 }

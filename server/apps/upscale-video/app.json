@@ -1,6 +1,6 @@
 {
  "name": "Upscale vidéo (SeedVR2)",
- "category": "Upscale",
+ "category": "video",
  "kind": "video",
  "icon": "maximize",
  "order": 41,
@@ -74,5 +74,37 @@
  ],
  "id": "upscale-video",
  "workflow": "workflow.api.json",
- "source": "utility_seedvr2_3b_int8_upscale_video"
+ "source": "utility_seedvr2_3b_int8_upscale_video",
+ "task": "upscale-video",
+ "taskLabel": "Agrandir une vidéo",
+ "modelLabel": "SeedVR2 3B",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "SeedVR2 3B",
+   "simple": [
+    "video",
+    "scale"
+   ],
+   "formats": [
+    {
+     "input": "scale",
+     "values": [
+      "2",
+      "3"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Ce mode a un seul niveau de qualité."
+   }
+  }
+ }
 }

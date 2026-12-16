@@ -1,6 +1,6 @@
 {
  "name": "Upscale vidéo ×4 (4K)",
- "category": "Upscale",
+ "category": "video",
  "kind": "video",
  "icon": "fast-forward",
  "order": 43,
@@ -41,5 +41,37 @@
  ],
  "id": "upscale-video-fast-x4",
  "workflow": "workflow.api.json",
- "source": "utility_relayvsr_video_x4_upscale"
+ "source": "utility_relayvsr_video_x4_upscale",
+ "task": "upscale-video",
+ "taskLabel": "Agrandir une vidéo",
+ "modelLabel": "RelayVSR ×4",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "RelayVSR ×4",
+   "simple": [
+    "video",
+    "duration"
+   ],
+   "formats": [],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Ce mode a un seul niveau de qualité."
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "unit": "s"
+   }
+  }
+ }
 }

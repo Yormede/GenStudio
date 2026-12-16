@@ -1,6 +1,6 @@
 {
  "name": "Vidéo depuis texte",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "film",
  "order": 20,
@@ -341,5 +341,68 @@
  ],
  "id": "video-t2v",
  "workflow": "workflow.api.json",
- "source": "video_minimax_h3_t2v"
+ "source": "video_minimax_h3_t2v",
+ "task": "create-text",
+ "taskLabel": "Créer depuis un texte",
+ "modelLabel": "MiniMax H3 FL2VA",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "MiniMax H3 FL2VA",
+   "simple": [
+    "prompt",
+    "aspect",
+    "quality",
+    "duration",
+    "model"
+   ],
+   "formats": [
+    {
+     "input": "aspect",
+     "values": [
+      "16:9 (Widescreen)",
+      "9:16 (Portrait Widescreen)",
+      "1:1 (Square)",
+      "4:3 (Standard)",
+      "3:4 (Portrait Standard)",
+      "3:2 (Photo)",
+      "2:3 (Portrait Photo)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "input": "quality",
+     "values": [
+      "draft",
+      "final"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "lora",
+    "presets": {
+     "rapide": "turbo4",
+     "equilibre": "pika",
+     "qualite": "full"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 3,
+    "max": 15,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "frameRule": "17k+5",
+    "maxFrames": 362,
+    "transform": "secondsToH3Frames"
+   }
+  }
+ }
 }

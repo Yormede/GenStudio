@@ -1,6 +1,6 @@
 {
  "name": "Image qualité",
- "category": "Image",
+ "category": "image",
  "kind": "image",
  "icon": "image",
  "order": 11,
@@ -214,5 +214,54 @@
  ],
  "id": "image-quality",
  "workflow": "workflow.api.json",
- "source": "image_qwen_image_2_1_t2i"
+ "source": "image_qwen_image_2_1_t2i",
+ "task": "create-text",
+ "taskLabel": "Créer depuis un texte",
+ "modelLabel": "Qwen-Image 2.1",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "Qwen-Image 2.1",
+   "simple": [
+    "prompt",
+    "aspect",
+    "size"
+   ],
+   "formats": [
+    {
+     "input": "aspect",
+     "values": [
+      "16:9 (Widescreen)",
+      "9:16 (Portrait Widescreen)",
+      "1:1 (Square)",
+      "4:3 (Standard)",
+      "3:4 (Portrait Standard)",
+      "3:2 (Photo)",
+      "2:3 (Portrait Photo)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "input": "size",
+     "values": [
+      "1",
+      "2"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "steps",
+    "presets": {
+     "rapide": 10,
+     "equilibre": 25,
+     "qualite": 50
+    }
+   }
+  }
+ }
 }

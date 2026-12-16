@@ -1,6 +1,6 @@
 {
  "name": "Upscale image",
- "category": "Upscale",
+ "category": "image",
  "kind": "image",
  "icon": "maximize",
  "order": 40,
@@ -73,5 +73,37 @@
  ],
  "id": "upscale-image",
  "workflow": "workflow.api.json",
- "source": "utility_seedvr2_7b_int8_upscale_image"
+ "source": "utility_seedvr2_7b_int8_upscale_image",
+ "task": "upscale-image",
+ "taskLabel": "Agrandir une image",
+ "modelLabel": "SeedVR2 7B",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "SeedVR2 7B",
+   "simple": [
+    "image",
+    "scale"
+   ],
+   "formats": [
+    {
+     "input": "scale",
+     "values": [
+      "2",
+      "4"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Ce mode a un seul niveau de qualité."
+   }
+  }
+ }
 }

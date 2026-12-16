@@ -33,8 +33,18 @@
 
 | Méthode et route | Auth | Corps | Réponse |
 | --- | --- | --- | --- |
-| `GET /api/apps` | Session | Aucun | `{ "apps": [...] }`. Chaque mode contient `id`, `name`, `category`, `kind`, `engine`, `icon`, `description`, `order`, `estSeconds`, `license`, `beta`, `legacyLists`, `missing` et `inputs`. Les champs internes de liaison `bind`, `setTrue`, `setFalse`, `pruneTrue`, `pruneFalse` et `set` des options ne sont pas exposés. Les options de modèle manquantes portent `disabled` et `missing`. |
-| `GET /api/status` | Session | Aucun | `{ state, engine, comfy, tela, loaded, gpu, activeJob, activeJobId, queueCount, vramUsedGB, vramTotalGB, temperatureC }`. `engine` vaut `comfy`, `tela` ou `null` ; `loaded` décrit moteur, modèle, LoRA(s), encodeur texte et VAE connus ; `activeJob` contient `id`, `appId`, `engine`, `stage`, `progress`, `startedAt`. |
+| `GET /api/apps` | Session | Aucun | `{ "apps": [...] }`. Chaque mode contient `id`, `name`, `category` (`image`, `video` ou `text`), `task`, `taskLabel`, `modelLabel`, `capabilities`, `kind`, `engine`, `icon`, `description`, `order`, `estSeconds`, `license`, `beta`, `legacyLists`, `missing` et `inputs`. Le bloc `capabilities[engine]` décrit les champs simples, formats, références, qualité et durée. Les champs internes de liaison `bind`, `setTrue`, `setFalse`, `pruneTrue`, `pruneFalse` et `set` des options ne sont pas exposés. Les options de modèle manquantes portent `disabled` et `missing`. |
+| `GET /api/status` | Session | Aucun | `{ state, engine, comfy, tela, loaded, gpu, llm, activeJob, activeJobId, queueCount, vramUsedGB, vramTotalGB, temperatureC }`. `engine` vaut `comfy`, `tela` ou `null` ; `llm` décrit le lanceur local ; `loaded` décrit moteur, modèle, LoRA(s), encodeur texte et VAE connus ; `activeJob` contient `id`, `appId`, `engine`, `stage`, `progress`, `startedAt`. |
+
+## Serveur LLM local
+
+| Méthode et route | Auth | Corps | Réponse |
+| --- | --- | --- | --- |
+| `GET /api/llm/profiles` | Session | Aucun | `{ "profiles": [...] }`. Les six profils contiennent nom, usage, vitesse mesurée, contexte, mémoire, limites, disponibilité et raison si un fichier manque. Les chemins absolus ne sont pas exposés. |
+| `GET /api/llm/status` | Session | Aucun | `{ "status": { state, profileId, profileName, hardware, pid, startedAt, readyAt, error, port, apiUrl, priority, resumePending, logs, warnings } }`. `state` vaut `stopped`, `loading`, `ready` ou `error`. |
+| `POST /api/llm/chat` | Session | `{ "messages": [...], "temperature"?: 0..2, "enableThinking"?: booléen, "maxTokens"?: 1..4096 }` | Flux SSE OpenAI relayé depuis le serveur local. 1 à 80 messages de rôle `system`, `user` ou `assistant`, 24 000 caractères maximum par message. Refus `409` si le profil n'est pas prêt. |
+
+Chaque requête de chat est authentifiée par GenStudio, limitée par le corps JSON global de 256 Kio, puis relayée uniquement vers `127.0.0.1:<port>`. Le port, l'alias `qwen4`, la température et `chat_template_kwargs.enable_thinking` sont fixés côté serveur.
 | `POST /api/estimate` | Session | `{ "appId": "...", "params": {...}, "uploads"?: ... }` | Estimation sans rendu : `seconds`, `vramGB`, `ramGB`, `ramFreeGB`, `ramTotalGB`, `level` (`green`, `orange`, `red`), `offload`, `partialOffload`, `offloadFactor`, `slowdownPct`, `streamedBlocks`, `totalBlocks`, `warnings`, `notes`, `startupSeconds`, `calibration`, `details`. Le champ `uploads` fourni par le client est ignoré ; le serveur relit les identifiants en base et vérifie leur propriétaire. |
 
 ## Uploads
@@ -90,6 +100,9 @@ Toutes les routes `/api/admin/*` exigent une session **et** le rôle `admin`.
 | `GET /api/admin/audit` | Query facultative `before` | `{ "entries": [...] }`, 200 entrées maximum, ordre décroissant, avec nom d'utilisateur acteur. |
 | `GET /api/admin/ledger` | Aucun | `{ "entries": [...] }`, 300 entrées maximum du registre des jokers, avec utilisateur et acteur. |
 | `POST /api/admin/server` | `{ "state": "online|paused|offline" }` | `{ "state": "..." }`. Applique le même changement d'état que le contrôle local. |
+| `POST /api/admin/llm/start` | `{ "profileId": "...", "overrides"?: { ctx, kv, mtp, threads, parallel, port } }` | `{ "status": ... }`. Refuse `409` si un rendu est en cours, si un LLM est déjà actif ou si un modèle manque. Un profil GPU arrête ComfyUI et tela avant le lancement. |
+| `POST /api/admin/llm/stop` | Aucun | `{ "status": ... }`. Arrête uniquement le PID lancé par GenStudio et annule une reprise différée. |
+| `PUT /api/admin/llm/priority` | `{ "priority": "generations|llm" }` | `{ "status": ... }`. En mode générations, un job arrivant arrête le LLM GPU puis le même profil reprend à file vide. En mode LLM, les jobs restent en attente pendant que le LLM GPU tourne. |
 | `POST /api/admin/apps/reload` | Aucun | `{ "apps": nombreDeModesCharges }`. Recharge les manifests et workflows sans redémarrer Node. |
 
 Toute autre route `/api/*` renvoie `404` avec `{ "error": "Introuvable" }`.
@@ -105,7 +118,7 @@ Ces routes ne sont pas accessibles par formulaire de navigateur ni par une sessi
 
 | Méthode et route | Corps | Réponse |
 | --- | --- | --- |
-| `GET /local/state` | Aucun | `{ state, comfy, queue, gpu }` ; `comfy` est le booléen de disponibilité du moteur, `queue` le nombre de jobs en attente. |
+| `GET /local/state` | Aucun | `{ state, comfy, queue, gpu, llm }` ; `comfy` est le booléen de disponibilité du moteur, `queue` le nombre de jobs en attente et `llm` l'état du lanceur local. |
 | `POST /local/state/:state` | Aucun ; `:state` vaut `online`, `paused` ou `offline` | `{ "state": "..." }`. Applique l'état au serveur et aux moteurs. |
 
 Toute autre route `/local/*` renvoie `{ "error": "Introuvable" }` en `404`, mais uniquement après les contrôles locaux.

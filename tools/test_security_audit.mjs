@@ -14,7 +14,7 @@ fs.mkdirSync(path.join(tmpRoot, 'server', 'apps'), { recursive: true });
 fs.mkdirSync(path.join(tmpRoot, 'web'), { recursive: true });
 // Copy just two lightweight app manifests (one tela, one comfy) for testing.
 for (const appName of ['video-tela', 'video-tela-extend', 'video-tela-r2v', 'image-edit-turbo']) {
-  fs.cpSync(path.join('C:/GenStudio/server/apps', appName), path.join(tmpRoot, 'server', 'apps', appName), { recursive: true });
+  fs.cpSync(path.join('server/apps', appName), path.join(tmpRoot, 'server', 'apps', appName), { recursive: true });
 }
 const TEST_LOCAL_TOKEN = 'test-local-token-0123456789abcdef';
 fs.writeFileSync(path.join(tmpRoot, 'secrets', 'local.token'), TEST_LOCAL_TOKEN);
@@ -319,7 +319,7 @@ test('9. Streaming base64 tela : longueur exacte et sortie JSON bit-à-bit ident
   fs.writeFileSync(binPath, rawBytes);
   const appExt = getApp('video-tela-extend');
   const { request } = buildTela(appExt, {
-    prompt: 'extend test "quotes" \\ backslash', video: 'vid1', size: '864x480', duration: '73', lora: 'pika', model: 'int8', spark: 'on', seed: 77,
+    prompt: 'extend test "quotes" \\ backslash', video: 'vid1', size: '864x480', duration: '3', lora: 'pika', model: 'int8', spark: 'on', seed: 77,
   }, { vid1: { path: binPath, mime: 'video/mp4' } });
 
   const expectedLen = measureTelaJson(request);

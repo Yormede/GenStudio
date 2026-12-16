@@ -203,10 +203,72 @@
   }
  ],
  "id": "ltx-i2v",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "estSeconds": 120,
  "license": "LTX-2 Community License",
  "timeoutMinutes": 60,
- "workflow": "workflow.api.json"
+ "workflow": "workflow.api.json",
+ "task": "create-image",
+ "taskLabel": "Créer depuis une image",
+ "modelLabel": "LTX-2.5",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "LTX-2.5",
+   "simple": [
+    "image",
+    "prompt",
+    "aspect",
+    "duration"
+   ],
+   "formats": [
+    {
+     "input": "aspect",
+     "values": [
+      "auto",
+      "16:9 (Widescreen)",
+      "9:16 (Portrait Widescreen)",
+      "1:1 (Square)",
+      "4:3 (Standard)",
+      "3:4 (Portrait Standard)",
+      "3:2 (Photo)",
+      "2:3 (Portrait Photo)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "input": "quality",
+     "values": [
+      "draft",
+      "final"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "quality",
+    "presets": {
+     "rapide": "draft",
+     "equilibre": "final",
+     "qualite": null
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 2,
+    "max": 20,
+    "step": 1,
+    "unit": "s"
+   },
+   "notes": [
+    "Durée de 2 à 20 s : plage applicative du mode, pas borne moteur documentée."
+   ]
+  }
+ }
 }

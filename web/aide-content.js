@@ -38,13 +38,15 @@ export const AIDE_SECTIONS = [
     blocks: [
       { type: 'p', text: `Après la connexion, le bandeau d'état reste en haut et la navigation reste accessible en bas sur téléphone ou à gauche sur ordinateur.` },
       { type: 'bullets', items: [
-        `Créer : choisir une catégorie et un mode, régler les options, lire l'estimation puis lancer la génération.`,
+        `Image : choisir une tâche, puis un modèle et son moteur, régler les options et lancer la génération.`,
+        `Vidéo : créer depuis un texte, une image ou des références, ou prolonger, modifier, doubler et agrandir une vidéo.`,
+        `Texte : choisir un profil du serveur LLM local, puis discuter dans le bac à sable quand il est prêt.`,
         `File : voir les rendus en attente ou en cours, leur position et leur progression.`,
         `Galerie : retrouver tes rendus, les filtrer, les télécharger ou les réutiliser.`,
         `Admin : visible seulement pour les administrateurs ; il contient le serveur, les comptes, les jokers et le journal.`,
-        `Moi : gérer le mot de passe, les profils et la déconnexion ; c'est aussi ici que se trouve le lien vers cette Aide.`,
+        `Aide : ouvrir ce guide. Moi : gérer le mot de passe, les profils et la déconnexion.`,
       ] },
-      { type: 'p', text: `Sur téléphone, touche une catégorie puis un mode. Le formulaire est placé sous les choix du mode. Une icône (i) à côté d'un réglage ou d'une option ouvre une bulle d'explication.` },
+      { type: 'p', text: `Sur téléphone, touche une rubrique, une tâche puis un modèle. La vue simple garde les choix essentiels ; « Réglages avancés » ouvre tous les autres paramètres. Une icône (i) ouvre une bulle d'explication.` },
     ],
   },
   {
@@ -52,11 +54,10 @@ export const AIDE_SECTIONS = [
     title: 'Créer une image',
     blocks: [
       { type: 'steps', items: [
-        `Ouvre Créer, choisis la catégorie Image, puis « Image rapide » pour un essai ou « Image qualité » pour un rendu en 25 étapes plus détaillé.`,
+        `Ouvre Image, tâche « Créer depuis un texte », puis choisis « Image rapide » pour un essai ou « Image qualité » pour un rendu plus détaillé.`,
         `Écris dans Prompt ce que tu veux voir : sujet, décor, style, lumière et ambiance. Par exemple : « un renard roux dans une forêt enneigée au lever du soleil, photo réaliste ».`,
         `Choisis le Format (16:9, 9:16, 1:1, etc.) et la Définition : 1 MP est plus léger, 2 MP apporte plus de détail.`,
-        `Facultatif : active « Fond transparent » pour obtenir un PNG avec transparence, ou écris dans « Prompt négatif » ce que tu veux éviter.`,
-        `Facultatif : laisse Seed vide pour un tirage aléatoire, ou saisis un nombre fixe pour comparer deux essais.`,
+        `Le préréglage Qualité choisit un niveau prédéfini quand le modèle en propose. Les étapes, le fond transparent, le prompt négatif et la seed restent accessibles dans Réglages avancés.`,
         `Regarde l'estimation, puis touche Générer. Le rendu apparaît dans File puis dans Galerie quand il est terminé.`,
       ] },
       { type: 'p', text: `« Améliorer le prompt (IA) » réécrit automatiquement ta demande avec un modèle supplémentaire : cela peut aider un débutant, mais ajoute du temps de rendu.` },
@@ -68,7 +69,7 @@ export const AIDE_SECTIONS = [
     title: 'Éditer une image',
     blocks: [
       { type: 'steps', items: [
-        `Ouvre Créer, catégorie Image, puis choisis « Éditer (rapide) » ou « Éditer une image ».`,
+        `Ouvre Image, tâche « Modifier une image », puis choisis « Éditer (rapide) » ou « Éditer une image ».`,
         `Dans « Image à éditer », touche la zone d'envoi et choisis une image PNG, JPEG ou WebP.`,
         `Dans Instruction, décris précisément la modification et ce qui doit rester identique. Par exemple : « remplace le ciel par un coucher de soleil orange, garde le bâtiment et les personnes ».`,
         `Le mode « Éditer une image » accepte aussi une seconde image de référence optionnelle pour mieux guider le résultat.`,
@@ -81,12 +82,12 @@ export const AIDE_SECTIONS = [
     id: 'video',
     title: 'Créer une vidéo depuis du texte ou une image',
     blocks: [
-      { type: 'p', text: `Ouvre Créer puis la catégorie Vidéo. Les modes MiniMax H3 produisent une vidéo avec du son ; décris donc aussi les sons, l'ambiance ou la musique quand ils comptent. Les prompts en anglais sont conseillés par les modes tela.` },
+      { type: 'p', text: `Ouvre Vidéo puis choisis d'abord la tâche. Les modes MiniMax H3 produisent une vidéo avec du son ; décris aussi les sons, l'ambiance ou la musique quand ils comptent. Les prompts en anglais sont conseillés par les modes tela.` },
       { type: 'h', text: 'Depuis du texte' },
       { type: 'steps', items: [
         `Choisis « Vidéo rapide (tela) » pour le mode texte recommandé pour commencer, ou « Vidéo depuis texte » pour le mode ComfyUI.`,
         `Décris le plan, le sujet, l'action, le mouvement de caméra et les sons. Par exemple : « une barque avance lentement sur un lac calme, caméra fixe, oiseaux et clapotis ».`,
-        `Choisis le format, la durée, le LoRA et la version du modèle. Les réglages exacts dépendent du mode choisi ; consulte les bulles (i).`,
+        `Choisis le format, la durée avec le curseur, puis le préréglage Qualité. Les modes H3 vont jusqu'à 15 s, soit 362 images après alignement ; le LoRA, la version du modèle, la seed et Spark restent dans Réglages avancés.`,
         `Vérifie l'estimation puis touche Générer.`,
       ] },
       { type: 'p', text: `« Vidéo 1080p UltraFrame » est un autre mode texte : il propose du 1080p horizontal ou vertical, une ambiance sonore, une musique optionnelle et trois niveaux de qualité (Brouillon 2 étapes, Rapide 3 étapes, Cinéma 4 étapes).` },
@@ -106,7 +107,7 @@ export const AIDE_SECTIONS = [
     blocks: [
       { type: 'p', text: `Le mode « Vidéo références → vidéo (tela) » sert à faire jouer ensemble des personnages, des objets ou des lieux fournis en images, avec éventuellement des vidéos de mouvement et une voix de référence.` },
       { type: 'steps', items: [
-        `Ouvre Créer, catégorie Vidéo, puis « Vidéo références → vidéo (tela) ».`,
+        `Ouvre Vidéo, tâche « Créer depuis des références », puis « Vidéo références → vidéo (tela) ».`,
         `Dans « Images de référence », ajoute de 1 à 9 images. Elles sont numérotées dans l'ordre : la première est <Picture 1>, la deuxième <Picture 2>, et ainsi de suite. Utilise le bouton Ajouter, puis retire une image avec la croix si l'ordre n'est pas bon.`,
         `Facultatif : ajoute de 0 à 2 vidéos guide dans « Vidéos de référence ». Elles servent à guider le mouvement ou la caméra et peuvent être citées <Video 1> et <Video 2>.`,
         `Facultatif : ajoute un seul fichier audio de référence (WAV, MP3, FLAC ou OGG) pour guider la voix.`,
@@ -122,7 +123,7 @@ export const AIDE_SECTIONS = [
     blocks: [
       { type: 'h', text: 'Prolonger une vidéo' },
       { type: 'steps', items: [
-        `Choisis « Prolonger une vidéo (tela) » dans la catégorie Vidéo.`,
+        `Ouvre Vidéo, tâche « Prolonger une vidéo », puis « Prolonger une vidéo (tela) ».`,
         `Envoie une vidéo MP4 ou WebM. Sa fin sert de point d'ancrage pour la suite.`,
         `Décris la suite sans contredire le mouvement déjà présent, puis choisis la « Durée totale » souhaitée (3, 5 ou 8 s dans ce mode).`,
         `Lance la génération. Le mouvement et l'audio de référence sont conservés selon la description du mode ; vérifie le résultat dans Galerie.`,
@@ -145,20 +146,42 @@ export const AIDE_SECTIONS = [
     ],
   },
   {
+    id: 'texte-llm',
+    title: 'Utiliser le serveur Texte local',
+    blocks: [
+      { type: 'p', text: `La rubrique Texte pilote le serveur LLM local RustingStrata déjà installé. Elle propose six profils Qwen4 et Bonsai avec leur vitesse mesurée, leur contexte et la mémoire graphique connue.` },
+      { type: 'h', text: 'Démarrer ou arrêter un profil' },
+      { type: 'steps', items: [
+        `Un administrateur ouvre Texte, choisit un profil prêt et touche Démarrer. Un fichier manquant désactive le profil avec la raison affichée.`,
+        `Les réglages Contexte, KV, MTP, Threads, Parallèle et Port se modifient avant le lancement dans Réglages avancés, dans les limites affichées.`,
+        `L'état passe de Arrêté à Chargement puis Prêt quand /v1/models répond. Arrêter libère le processus lancé par GenStudio.`,
+      ] },
+      { type: 'h', text: 'Partage du GPU' },
+      { type: 'bullets', items: [
+        `Avec « Générations d’abord », un rendu qui arrive arrête le LLM GPU, s'exécute, puis le même profil est relancé automatiquement quand la file est vide.`,
+        `Avec « LLM d’abord », les générations attendent en file pendant que le LLM GPU tourne ; le message « GPU occupé par le LLM » reste visible.`,
+        `Le profil Bonsai CPU peut tourner pendant les générations, sans utiliser le GPU. Un avertissement apparaît si la RAM libre risque de manquer pour tela.`,
+      ] },
+      { type: 'h', text: 'Tester le chat' },
+      { type: 'p', text: `Quand un profil est prêt, tout utilisateur connecté peut écrire dans le bac à sable. La réponse arrive en streaming par GenStudio. La température règle la variété et « Réflexion » active enable_thinking, plus lent mais utile pour les réponses difficiles.` },
+      { type: 'note', text: `Le port par défaut est 8080 et l'alias qwen4 reste compatible avec le routeur existant. L'instance de test ou une configuration locale peuvent utiliser un autre port sans changer le comportement par défaut.` },
+    ],
+  },
+  {
     id: 'upscale-3d',
     title: 'Upscaler une image ou une vidéo, et créer un objet 3D',
     blocks: [
       { type: 'h', text: 'Upscale d’image' },
-      { type: 'p', text: `Dans Créer → Upscale → « Upscale image », envoie une image et choisis ×2 ou ×4. Le facteur ×4 produit 16 fois plus de pixels et demande beaucoup plus de temps et de VRAM.` },
+      { type: 'p', text: `Dans Image → « Agrandir une image » → « Upscale image », envoie une image et choisis ×2 ou ×4. Le facteur ×4 produit 16 fois plus de pixels et demande beaucoup plus de temps et de VRAM.` },
       { type: 'h', text: 'Upscale de vidéo' },
       { type: 'bullets', items: [
         `« Upscale vidéo rapide ×2 » utilise RelayVSR ×2 ; « Upscale vidéo ×4 (4K) » utilise RelayVSR ×4. La durée traitée se règle de 1 à 60 secondes.`,
         `« Upscale vidéo (SeedVR2) » propose ×2 ou ×3 ; il vise une image très nette mais demande plus de temps et de mémoire.`,
-        `Dans Galerie, le bouton Upscale d'une vidéo ouvre le mode rapide ×2 avec la vidéo déjà placée. Pour ×4 ou SeedVR2, choisis le mode dans Créer.`,
+        `Dans Galerie, le bouton Upscale d'une vidéo ouvre le mode rapide ×2 avec la vidéo déjà placée. Pour ×4 ou SeedVR2, choisis le modèle dans Vidéo.`,
       ] },
       { type: 'h', text: 'Objet 3D' },
       { type: 'steps', items: [
-        `Ouvre Créer → 3D → « Objet 3D ». Envoie une image contenant l'objet à reconstruire.`,
+        `Ouvre Image → « Créer un objet 3D » → « Objet 3D ». Envoie une image contenant l'objet à reconstruire.`,
         `Choisis le Moteur : TRELLIS.2 est le moteur de référence ; Pixal3D est une alternative dont le temps et la VRAM n'ont pas été mesurés sur cette machine.`,
         `Choisis le Maillage (50k, 200k ou 700k faces) et la Résolution voxel (1024³ ou 1536³). Plus de détail coûte plus de temps et de VRAM.`,
         `Lance la génération. Le résultat est un fichier GLB texturé, affiché dans Galerie et téléchargeable.`,
@@ -205,7 +228,7 @@ export const AIDE_SECTIONS = [
         `Sur tes rendus en attente, tu peux utiliser un joker avec l'étoile, modifier le prompt avec le crayon ou annuler avec la croix. Un rendu en cours peut aussi être annulé.`,
         `L'administrateur peut monter ou descendre les priorités, modifier un prompt en attente et annuler n'importe quel rendu.`,
       ] },
-      { type: 'p', text: `Le nombre de jokers restants apparaît près de l'étoile en haut de l'écran Créer et File. Tu peux cocher « Utiliser un joker » avant de générer, ou utiliser l'étoile sur une génération déjà en attente. Un joker augmente la priorité pour passer devant la file ordinaire.` },
+      { type: 'p', text: `Le nombre de jokers restants apparaît près de l'étoile dans Image, Vidéo et File. Tu peux cocher « Utiliser un joker » avant de générer, ou utiliser l'étoile sur une génération déjà en attente. Un joker augmente la priorité pour passer devant la file ordinaire.` },
       { type: 'note', text: `Si tu annules une génération encore en attente qui avait utilisé un joker, le joker est remboursé. Une annulation après le début du rendu ne rembourse pas le joker. Le quota mensuel, le solde maximum et le report éventuel sont réglés par l'administrateur.` },
       { type: 'p', text: `Le nombre maximal de générations que tu peux avoir en même temps dans la file est indiqué dans Moi. Si la file est en pause ou coupée, les demandes restent conservées et repartent quand le serveur revient en ligne.` },
     ],
@@ -234,7 +257,7 @@ export const AIDE_SECTIONS = [
     title: 'Enregistrer et réutiliser des profils de réglages',
     blocks: [
       { type: 'steps', items: [
-        `Dans Créer, choisis un mode et règle ses options.`,
+        `Dans Image ou Vidéo, choisis une tâche, un modèle et règle ses options.`,
         `Dans la carte Profils, touche « Enregistrer ces réglages », donne un nom, puis valide.`,
         `Pour réutiliser le profil, choisis-le dans « Charger un profil » : l'application ouvre le mode associé et remet ses réglages.`,
         `Pour supprimer un profil, ouvre Moi → Profils enregistrés et touche la corbeille.`,
@@ -248,11 +271,11 @@ export const AIDE_SECTIONS = [
     blocks: [
       { type: 'p', text: `Le bandeau situé en haut de chaque écran après connexion indique l'état du serveur de génération.` },
       { type: 'bullets', items: [
-        `Moteur : Tela, ComfyUI ou Aucun moteur. Aucun moteur signifie simplement qu'aucun moteur n'est chargé pour le moment.`,
+        `Moteur : Tela, ComfyUI, LLM ou Aucun moteur. Aucun moteur signifie simplement qu'aucun moteur n'est chargé pour le moment.`,
         `Modèle et LoRA : ils sont affichés quand l'application connaît la configuration chargée.`,
         `État : le libellé Pause ou Hors ligne apparaît quand la file n'est plus en fonctionnement normal.`,
         `Métriques : VRAM utilisée/totale et température de la carte graphique quand la télémétrie est disponible.`,
-        `Rendu : numéro, mode, étape et progression du rendu actif ; sinon nombre de demandes en attente ou « Aucun rendu en cours ».`,
+        `Rendu : numéro, mode, étape et progression du rendu actif ; sinon nombre de demandes en attente, « GPU occupé par le LLM » ou « Aucun rendu en cours ».`,
       ] },
       { type: 'note', text: `L'onglet Admin → Serveur donne aussi l'utilisation GPU, la consommation, le ventilateur et le lien PCIe.` },
     ],
@@ -266,8 +289,9 @@ export const AIDE_SECTIONS = [
       { type: 'bullets', items: [
         `En ligne : la file démarre les générations normalement.`,
         `Pause : le moteur reste chargé, mais aucune nouvelle génération n'est lancée ; les demandes restent en file.`,
-        `Coupé (jeu) : le moteur actif est arrêté et la VRAM est libérée pour jouer. Un rendu en cours est remis en file et les demandes sont conservées.`,
+        `Coupé (jeu) : le moteur actif et le LLM lancé par GenStudio sont arrêtés et la VRAM est libérée pour jouer. Un rendu en cours est remis en file et les demandes sont conservées.`,
         `Recharger recharge le catalogue des modes après l'ajout d'un dossier dans server/apps.`,
+        `Dans Texte, l'administrateur démarre ou arrête les profils LLM et choisit la priorité entre générations et LLM.`,
       ] },
       { type: 'h', text: 'Comptes' },
       { type: 'bullets', items: [

@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { spawn, execFile } from 'node:child_process';
 import { DIRS, config } from './config.mjs';
 import { getSetting, setSetting } from './db.mjs';
+import { applyTransform } from './apps.mjs';
 
 const T = {
   exe: 'C:\\Users\\Ahmi\\Apps\\tela\\bin\\tela.exe',
@@ -187,8 +188,11 @@ export function buildTela(app, params, uploads = {}) {
       continue;
     }
     if (typeof inp.tela === 'string' && v !== undefined && v !== null && v !== '') {
-      request[inp.tela] = inp.type === 'seed' && (v === -1 || v === '-1')
-        ? crypto.randomInt(1, 2 ** 31) : v;
+      if (inp.type === 'seed') {
+        request[inp.tela] = v === -1 || v === '-1' ? crypto.randomInt(1, 2 ** 31) : v;
+      } else {
+        request[inp.tela] = inp.transform ? applyTransform(inp.transform, v) : v;
+      }
     }
   }
   for (const inp of m.inputs || []) {

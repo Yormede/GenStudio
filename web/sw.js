@@ -1,5 +1,5 @@
 // Service worker: caches the app shell only. API and media are always network (auth-protected).
-const CACHE = 'genstudio-v4';
+const CACHE = 'genstudio-v5';
 const SHELL = ['/', '/app.css', '/app.js', '/aide-content.js', '/icon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

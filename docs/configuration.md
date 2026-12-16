@@ -12,6 +12,11 @@ Le tableau suivant couvre toutes les clés de `server/src/config.mjs` et les val
 | --- | --- | --- | --- |
 | `host` | chaîne | `127.0.0.1` | Adresse d'écoute Hono. Ne pas exposer directement sur le réseau. |
 | `port` | entier | `8787` | Port HTTP local de GenStudio. |
+| `llm.root` | chaîne | `C:\Users\Ahmi\Documents\LocalLLM` | Racine des modèles et de `rustingstrata.exe` pour la rubrique Texte. |
+| `llm.exe` | chaîne | `rustingstrata.exe` | Exécutable relatif à `llm.root`, ou chemin absolu. |
+| `llm.profilesFile` | chaîne | `%ROOT%\server\llm-profiles.json` | Fichier des profils LLM versionnés, relu avant chaque lancement. |
+| `llm.port` | entier | `8080` | Port local par défaut du serveur LLM. Les six profils proposent ce port ; il reste modifiable avant lancement. Le défaut `8080` et l'alias `qwen4` gardent la compatibilité du routeur. |
+| `llm.startupTimeoutSeconds` | entier | `900` | Délai maximal d'attente de `GET /v1/models` après le lancement d'un profil. |
 | `comfy.port` | entier | `8190` | Port de l'instance ComfyUI dédiée lancée par GenStudio, distincte de Comfy Desktop (`8188`). |
 | `comfy.installDir` | chaîne | `C:\Users\Ahmi\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI` | Dossier de travail contenant `main.py`. |
 | `comfy.python` | chaîne | `...\ComfyUI\.venv\Scripts\python.exe` | Interpréteur Python de ComfyUI. |
@@ -38,6 +43,13 @@ Le tableau suivant couvre toutes les clés de `server/src/config.mjs` et les val
 {
   "host": "127.0.0.1",
   "port": 8787,
+  "llm": {
+    "root": "C:\\Users\\<profil>\\Documents\\LocalLLM",
+    "exe": "rustingstrata.exe",
+    "profilesFile": "C:\\GenStudio\\server\\llm-profiles.json",
+    "port": 8080,
+    "startupTimeoutSeconds": 900
+  },
   "comfy": {
     "port": 8190,
     "installDir": "C:\\Users\\<profil>\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI",
@@ -74,7 +86,7 @@ Le code fournit par défaut le profil Windows `Ahmi` dans les chemins ComfyUI, m
 - `data/uploads/` : fichiers envoyés, rangés par identifiant utilisateur ;
 - `data/outputs/` : sorties des jobs, rangées par numéro de job ;
 - `data/comfy/input/` et `data/comfy/output/` : entrées et sorties de l'instance ComfyUI dédiée ;
-- `logs/` : journaux serveur, moteurs, GPU et tunnel ;
+- `logs/` : journaux serveur, moteurs, GPU, LLM et tunnel ;
 - `secrets/` : `local.token`, `admin-initial-password.txt`, éventuel `cloudflared.token` ;
 - `server/apps/` et `web/` : catalogue et interface.
 
@@ -85,6 +97,7 @@ Les valeurs par défaut de `tela` utilisent `tela.mjs` puis sont remplacées par
 | Variable | Lue par | Effet |
 | --- | --- | --- |
 | `GENSTUDIO_ROOT` | `server/src/config.mjs` | Racine du projet et des dossiers dérivés. Défaut : `C:\GenStudio`. |
+| `GENSTUDIO_PORT` | `server/src/config.mjs` | Remplace le port HTTP du serveur, en entier de 1 à 65535. Défaut : `config.port`, puis `8787`. |
 | `GS_BASE` | `tools/selftest.mjs` | URL de base du serveur pour les tests. Défaut : `http://127.0.0.1:8787`. |
 | `COMFY_URL` | `tools/convert/convert.mjs` | URL du frontend ComfyUI utilisé pour convertir les workflows UI. Défaut : `http://127.0.0.1:8188/`. |
 | `HF_XET_HIGH_PERFORMANCE` | `tools/run_download.cmd`, `tools/run_download_q2.cmd` | Active le mode haute performance de Hugging Face Hub. |

@@ -1,7 +1,7 @@
 {
  "id": "video-tela-extend",
  "name": "Prolonger une vidéo (tela)",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "fast-forward",
  "order": 21,
@@ -102,7 +102,7 @@
    "bind": [],
    "options": [
     {
-     "value": "73",
+     "value": "3",
      "label": "3 s",
      "tela": {
       "request": {
@@ -112,7 +112,7 @@
      "help": "73 images (3 s) : le plus rapide et léger en VRAM (≈ 52 s en 480p sur tela), idéal pour tester."
     },
     {
-     "value": "124",
+     "value": "5",
      "label": "5 s",
      "tela": {
       "request": {
@@ -122,7 +122,7 @@
      "help": "124 images (5 s) : durée standard (≈ 107 s en 720p sur tela) ; bon compromis temps/VRAM."
     },
     {
-     "value": "192",
+     "value": "8",
      "label": "8 s",
      "tela": {
       "request": {
@@ -132,7 +132,12 @@
      "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
     }
    ],
-   "help": "Longueur totale produite ; chaque image supplémentaire allonge le rendu."
+   "help": "Longueur totale produite ; chaque image supplémentaire allonge le rendu.",
+   "legacyValues": {
+    "73": "3",
+    "124": "5",
+    "192": "8"
+   }
   },
   {
    "key": "lora",
@@ -275,5 +280,55 @@
    "help": "Vide = aléatoire ; une valeur fixe aide à reproduire ou comparer les rendus."
   }
  ],
- "workflow": "workflow.api.json"
+ "workflow": "workflow.api.json",
+ "task": "extend-video",
+ "taskLabel": "Prolonger une vidéo",
+ "modelLabel": "MiniMax H3 FL2VA",
+ "capabilities": {
+  "tela": {
+   "engine": "tela",
+   "model": "MiniMax H3 FL2VA",
+   "simple": [
+    "video",
+    "prompt",
+    "size",
+    "duration"
+   ],
+   "formats": [
+    {
+     "input": "size",
+     "values": [
+      "1280x704",
+      "704x1280",
+      "864x480",
+      "1920x1088"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "lora",
+    "presets": {
+     "rapide": "turbo8",
+     "equilibre": "pika",
+     "qualite": "none"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "select",
+    "min": 3,
+    "max": 8,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "maxFrames": 192,
+    "note": "Borné aux ancrages de continuation vérifiés (73, 124 et 192 images)."
+   }
+  }
+ }
 }

@@ -1,6 +1,6 @@
 {
  "name": "Vidéo depuis références",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "users",
  "order": 22,
@@ -303,5 +303,81 @@
  ],
  "id": "video-r2v",
  "workflow": "workflow.api.json",
- "source": "video_minimax_h3_r2v"
+ "source": "video_minimax_h3_r2v",
+ "task": "create-references",
+ "taskLabel": "Créer depuis des références",
+ "modelLabel": "MiniMax H3 Ref2VA",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "MiniMax H3 Ref2VA",
+   "simple": [
+    "ref1",
+    "ref2",
+    "prompt",
+    "aspect",
+    "quality",
+    "duration",
+    "model"
+   ],
+   "formats": [
+    {
+     "input": "aspect",
+     "values": [
+      "16:9 (Widescreen)",
+      "9:16 (Portrait Widescreen)",
+      "1:1 (Square)",
+      "4:3 (Standard)",
+      "3:4 (Portrait Standard)",
+      "3:2 (Photo)",
+      "2:3 (Portrait Photo)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "input": "quality",
+     "values": [
+      "draft",
+      "final"
+     ]
+    }
+   ],
+   "references": {
+    "images": [
+     {
+      "input": "ref1",
+      "min": 1,
+      "max": 1
+     },
+     {
+      "input": "ref2",
+      "min": 0,
+      "max": 1
+     }
+    ],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "lora",
+    "presets": {
+     "rapide": "turbo4",
+     "equilibre": "pika",
+     "qualite": "full"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 3,
+    "max": 15,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "frameRule": "17k+5",
+    "maxFrames": 362,
+    "transform": "secondsToH3Frames"
+   }
+  }
+ }
 }

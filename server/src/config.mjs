@@ -7,6 +7,13 @@ export const ROOT = process.env.GENSTUDIO_ROOT || 'C:\\GenStudio';
 const defaults = {
   host: '127.0.0.1',            // never expose directly: use `tailscale serve`
   port: 8787,
+  llm: {
+    root: 'C:\\Users\\Ahmi\\Documents\\LocalLLM',
+    exe: 'rustingstrata.exe',
+    profilesFile: path.join(ROOT, 'server', 'llm-profiles.json'),
+    port: 8080,
+    startupTimeoutSeconds: 900,
+  },
   comfy: {
     port: 8190,                 // dedicated headless ComfyUI (separate from Comfy Desktop on 8188)
     installDir: 'C:\\Users\\Ahmi\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI',
@@ -34,6 +41,16 @@ let user = {};
 try { user = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')); } catch { /* optional */ }
 
 export const config = deepMerge(structuredClone(defaults), user);
+if (process.env.GENSTUDIO_PORT !== undefined) {
+  const envPort = Number(process.env.GENSTUDIO_PORT);
+  if (!Number.isInteger(envPort) || envPort < 1 || envPort > 65535) {
+    throw new Error('GENSTUDIO_PORT invalide');
+  }
+  config.port = envPort;
+}
+if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
+  throw new Error('Port GenStudio invalide');
+}
 export const DIRS = {
   data: path.join(ROOT, 'data'),
   uploads: path.join(ROOT, 'data', 'uploads'),

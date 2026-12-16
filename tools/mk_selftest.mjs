@@ -2,10 +2,13 @@
 import crypto from 'node:crypto';
 import { hashPassword } from '../server/src/auth.mjs';
 import fs from 'node:fs';
-const db = new DatabaseSync('C:/GenStudio/data/genstudio.db');
+import path from 'node:path';
+const root = path.resolve(process.env.GENSTUDIO_ROOT || 'C:/GenStudio');
+const db = new DatabaseSync(path.join(root, 'data', 'genstudio.db'));
 const pw = 'test-' + crypto.randomBytes(12).toString('base64url');
 db.prepare('DELETE FROM users WHERE username = ?').run('gs_selftest');
 const d = new Date(); const m = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
 db.prepare(`INSERT INTO users(username,display_name,pass_hash,role,jokers,jokers_month,max_queued,created_at) VALUES('gs_selftest','Test auto',?,'admin',5,?,20,?)`).run(hashPassword(pw), m, Date.now());
-fs.writeFileSync('C:/GenStudio/secrets/selftest.pw', pw);
+fs.mkdirSync(path.join(root, 'secrets'), { recursive: true });
+fs.writeFileSync(path.join(root, 'secrets', 'selftest.pw'), pw);
 console.log('ok');

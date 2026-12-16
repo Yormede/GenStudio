@@ -27,7 +27,7 @@ check(normalizedTuto === expectedMarkdown.join('\n').trimEnd(), 'TUTO.md ne corr
 check(!/\b(?:inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/.test(appSource + aideSource), 'Écriture HTML injectée détectée.');
 check(/function readStorage\(key\)[\s\S]*?try \{ return localStorage\.getItem\(key\); \} catch/.test(appSource), 'Lecture du bandeau non protégée par try/catch.');
 check(/function writeStorage\(key, value\)[\s\S]*?try \{ localStorage\.setItem\(key, value\); \} catch/.test(appSource), 'Écriture du bandeau non protégée par try/catch.');
-check(swSource.includes("'genstudio-v4'") && swSource.includes("'/aide-content.js'"), 'Cache service worker non mis à jour.');
+check(swSource.includes("'genstudio-v5'") && swSource.includes("'/aide-content.js'"), 'Cache service worker non mis à jour.');
 
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
 const errors = [];

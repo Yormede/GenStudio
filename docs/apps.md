@@ -16,7 +16,9 @@ Un mode est un dossier `server/apps/<id>/` contenant :
 | Champ | Rôle |
 | --- | --- |
 | `id` | Identifiant du mode ; par défaut le nom du dossier. |
-| `name`, `category`, `kind`, `icon`, `description`, `order` | Métadonnées d'affichage. `kind` sert notamment à l'estimation (`image`, `video`, `3d`, etc.). `order` trie le catalogue. |
+| `name`, `category`, `kind`, `icon`, `description`, `order` | Métadonnées d'affichage. `category` vaut strictement `image`, `video` ou `text` pour la navigation. `kind` sert à l'estimation (`image`, `video`, `3d`, etc.) et `order` trie le catalogue. |
+| `task`, `taskLabel`, `modelLabel` | Intention proposée en premier dans la rubrique (`create-text`, `create-image`, `edit-image`, etc.), son libellé français et le nom du modèle/moteur affiché sur la carte. |
+| `capabilities` | Contrat par moteur : champs simples, formats, références, qualité et durée réelle. L'interface et la validation serveur lisent ce bloc. |
 | `engine` | `comfy` par défaut, ou `tela`. |
 | `estSeconds` | Estimation initiale utilisée par l'interface et comme repli de calibration. |
 | `license` | Mention de licence affichée dans l'interface. |
@@ -36,25 +38,39 @@ Chaque entrée de `inputs` possède au minimum `key`, `type` et `label`. Les cha
 | `required` | Pour un texte, le texte ne doit pas être vide. Pour un média non multiple, l'identifiant est obligatoire. Pour un média multiple, la borne minimale par défaut devient 1. |
 | `default` | Valeur utilisée quand le client omet le champ ou envoie `null`/`""`. |
 | `maxLength` | Longueur maximale d'un `text`/`textarea`, 4000 par défaut. |
-| `min`, `max`, `integer` | Bornes d'un `number` ; `integer` arrondit la valeur. |
+| `min`, `max`, `integer` | Bornes d'un `number` ; une valeur hors borne est refusée en `400`, et `integer` impose un entier. |
 | `options` | Choix d'un `select` : chaque option a `value`, `label`, `help`, éventuellement `set` et `tela`. |
+| `legacyValues` | Correspondance d'anciennes valeurs vers les nouvelles, par exemple `{"73":"3","124":"5","192":"8"}` pour les durées tela. |
 | `placeholder`, `ui`, `advanced`, `help` | Présentation du formulaire. `ui: "chips"` affiche les choix en pastilles ; `advanced` les masque dans les réglages avancés ; `help` est affiché par l'icône `(i)`. |
 | `optional` | Pour un média : si la valeur est vide, le nœud lié et ses liens sont élagués côté ComfyUI ; côté tela, l'entrée vide est ignorée. |
 | `multiple` | Pour `image`, `video` ou `audio` : la valeur est un tableau ordonné d'identifiants d'upload. `min` vaut `1` si `required`, sinon `0` ; `max` vaut `9` par défaut. Les doublons sont supprimés. |
 | `bind` | Liste `[[nodeId, field], ...]` : la valeur validée est écrite dans chaque entrée du workflow ComfyUI. |
-| `transform` | Transformation appliquée à la valeur avant `bind`. Seule transformation implémentée actuellement : `secondsToH3Frames`, qui convertit des secondes en images à 24 i/s avec alignement sur 17 images. |
+| `transform` | Transformation appliquée avant `bind` ou le champ tela. `secondsToH3Frames` convertit des secondes en images à 24 i/s et monte au prochain `17k + 5`. |
 | `setTrue`, `setFalse` | Pour un booléen : listes `[[nodeId, field, value], ...]` appliquées selon que la valeur est vraie ou fausse. |
 | `pruneTrue`, `pruneFalse` | Pour un booléen : listes de nœuds supprimés du workflow quand la valeur est vraie ou fausse. Les liens qui pointent vers un nœud supprimé sont retirés récursivement. |
 | `autoFrom` | Pour un `aspect` avec la valeur `auto`, déduit le format à partir des dimensions de l'image d'un autre input (`autoFrom: "image"`). Sans dimensions, repli sur `16:9 (Widescreen)`. |
 | `tela` | Mapping tela décrit ci-dessous ; sans effet pour un mode ComfyUI. |
+
+### Bloc `capabilities`
+
+Chaque manifeste V3 contient `capabilities[engine]` avec :
+
+- `engine` et `model` ;
+- `simple` : ordre des champs de la vue simple ;
+- `formats` : champs de format/résolution et valeurs admises ;
+- `references` : objets `images`, `videos` et `audios`, avec `input`, `min`, `max` ;
+- `quality` : champ piloté par les préréglages `rapide`, `equilibre`, `qualite` ; un `input: null` signale un mode à qualité fixe ;
+- `duration` : `input`, `min`, `max`, `step`, `fps`, règle de trames et `maxFrames` éventuel.
+
+`validateParams()` applique à la fois les types d'input et ce contrat. Un dépassement de durée, de références ou un format hors capacité est refusé, jamais tronqué. `listApps()` expose le bloc à l'interface, qui s'en sert pour filtrer les choix et construire les curseurs.
 
 ### Validation des types
 
 `server/src/apps.mjs` implémente les types suivants :
 
 - `text`, `textarea` : chaîne de caractères, longueur contrôlée ;
-- `select` : la valeur doit figurer dans `options` ;
-- `number` : nombre fini, borné par `min`/`max`, arrondi si `integer` ;
+- `select` : la valeur doit figurer dans `options`, après migration éventuelle par `legacyValues` ;
+- `number` : nombre fini, borné par `min`/`max`, entier si `integer` ; une borne dépassée renvoie `400` ;
 - `boolean` : `true`, `"true"` ou `1` deviennent vrais, le reste devient faux ;
 - `seed` : `-1`, `null` ou vide signifie aléatoire ; sinon entier sûr supérieur ou égal à `-1` ;
 - `image`, `video`, `audio` : identifiant unique ou tableau multiple. Un identifiant doit correspondre à `^[\w-]{8,64}$`.
@@ -71,7 +87,10 @@ Le manifeste ne contient pas de logique de graphe : il décrit les champs utilis
 {
   "id": "mon-mode",
   "name": "Mon mode",
-  "category": "Image",
+  "category": "image",
+  "task": "create-text",
+  "taskLabel": "Créer depuis un texte",
+  "modelLabel": "Mon modèle",
   "kind": "image",
   "order": 10,
   "estSeconds": 15,
@@ -95,6 +114,16 @@ Le manifeste ne contient pas de logique de graphe : il décrit les champs utilis
       "help": "Ajoute un modèle d'amélioration et du temps de rendu."
     }
   ],
+  "capabilities": {
+    "comfy": {
+      "engine": "comfy",
+      "model": "Mon modèle",
+      "simple": ["prompt"],
+      "formats": [],
+      "references": { "images": [], "videos": [], "audios": [] },
+      "quality": { "input": null, "presets": {}, "note": "Qualité fixe." }
+    }
+  },
   "fixed": [["459:451", "weight_dtype", "default"]],
   "workflow": "workflow.api.json"
 }
@@ -162,6 +191,8 @@ Pour un input non média :
 ```
 
 Copie la valeur dans `request.prompt`. Pour un `seed` à `-1`, `buildTela` remplace la valeur par un entier aléatoire positif ; si `request.seed` est absent, une graine aléatoire est générée.
+
+Si l'input porte `"transform": "secondsToH3Frames"`, la valeur est convertie en nombre d'images H3 avant d'être copiée dans le champ `tela`. Par exemple, `duration: 15` vers `frames` produit 362 images.
 
 Pour un média :
 

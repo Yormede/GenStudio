@@ -91,6 +91,11 @@ function checkBindings(m, wf) {
 
 export const getApp = (id) => APPS.get(id);
 
+export function capabilityFor(manifest) {
+  const engine = manifest?.engine || 'comfy';
+  return manifest?.capabilities?.[engine] || null;
+}
+
 export function getAppIdsByEngine(engine) {
   return [...APPS.values()]
     .filter((a) => !a.manifest.hidden && ((a.manifest.engine || 'comfy') === engine))
@@ -114,6 +119,7 @@ export function listApps() {
   freshScan();
   return [...APPS.values()].filter((a) => !a.manifest.hidden).map((a) => ({ a, m: a.manifest })).map(({ a, m }) => ({
     id: m.id, name: m.name, category: m.category, kind: m.kind, engine: m.engine || 'comfy', icon: m.icon, description: m.description,
+    task: m.task || null, taskLabel: m.taskLabel || null, modelLabel: m.modelLabel || null, capabilities: m.capabilities || null,
     order: m.order ?? 100, estSeconds: m.estSeconds, license: m.license, beta: !!m.beta,
     legacyLists: m.legacyLists || null,
     missing: missingFor(a),
@@ -147,13 +153,14 @@ export function validateParams(app, params) {
         if (inp.required && !v.trim()) bad(`${inp.label} est obligatoire`);
         break;
       case 'select':
+        if (inp.legacyValues && inp.legacyValues[String(v)] !== undefined) v = inp.legacyValues[String(v)];
         if (!inp.options.some((o) => o.value === v)) bad(`${inp.label} : valeur invalide`);
         break;
       case 'number': {
         v = Number(v);
         if (!Number.isFinite(v)) bad(`${inp.label} : nombre attendu`);
-        if (inp.min != null && v < inp.min) v = inp.min;
-        if (inp.max != null && v > inp.max) v = inp.max;
+        if (inp.min != null && v < inp.min) bad(`${inp.label} : minimum ${inp.min}`);
+        if (inp.max != null && v > inp.max) bad(`${inp.label} : maximum ${inp.max}`);
         if (inp.integer) v = Math.round(v);
         break;
       }
@@ -185,7 +192,47 @@ export function validateParams(app, params) {
     }
     out[inp.key] = v;
   }
+  checkCapabilities(app.manifest, out, bad);
   return out;
+}
+
+function checkCapabilities(manifest, params, bad) {
+  const cap = capabilityFor(manifest);
+  if (!cap) return;
+
+  if (cap.duration) {
+    const d = cap.duration;
+    if (d.input && params[d.input] !== undefined) {
+      const value = Number(params[d.input]);
+      if (!Number.isFinite(value)) bad('Durée invalide');
+      if (d.min != null && value < d.min) bad(`Durée : minimum ${d.min} ${d.unit || ''}`.trim());
+      if (d.max != null && value > d.max) bad(`Durée : maximum ${d.max} ${d.unit || ''}`.trim());
+      const field = (manifest.inputs || []).find((x) => x.key === d.input);
+      if (field?.type === 'select' && !field.options?.some((o) => o.value === params[d.input])) {
+        bad('Durée : choix invalide');
+      }
+      if (d.transform === 'secondsToH3Frames' && d.maxFrames) {
+        const frames = applyTransform('secondsToH3Frames', value);
+        if (frames > d.maxFrames) bad(`Durée : ${frames} images dépasse le maximum de ${d.maxFrames}`);
+      }
+    }
+  }
+
+  for (const format of cap.formats || []) {
+    if (!format.input || !Array.isArray(format.values) || params[format.input] === undefined) continue;
+    if (!format.values.includes(params[format.input])) bad(`Format ou définition invalide pour ${format.input}`);
+  }
+
+  for (const entries of Object.values(cap.references || {})) {
+    for (const ref of entries || []) {
+      if (!ref.input || params[ref.input] === undefined) continue;
+      const raw = params[ref.input];
+      const count = Array.isArray(raw) ? raw.length : (raw ? 1 : 0);
+      if (ref.min != null && count < ref.min) bad(`${ref.label || ref.input} : ${ref.min} fichier${ref.min > 1 ? 's' : ''} minimum`);
+      if (ref.max != null && count > ref.max) bad(`${ref.label || ref.input} : ${ref.max} fichier${ref.max > 1 ? 's' : ''} maximum`);
+    }
+  }
+
 }
 
 const randomSeed = () => crypto.randomInt(1, 2 ** 47);
@@ -237,7 +284,7 @@ export function buildPrompt(app, params, { uploads = {}, uploadMeta = {}, prefix
   return { prompt: wf, resolved };
 }
 
-function applyTransform(t, v) {
+export function applyTransform(t, v) {
   if (t === 'secondsToH3Frames') { const f = Math.max(5, Math.round(v * 24)); return f + ((5 - (f % 17)) + 17) % 17; }
   return v;
 }

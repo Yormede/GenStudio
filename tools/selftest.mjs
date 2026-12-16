@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE = process.env.GS_BASE || 'http://127.0.0.1:8787';
-const pw = fs.readFileSync('C:/GenStudio/secrets/selftest.pw', 'utf8').trim();
+const ROOT = process.env.GENSTUDIO_ROOT || 'C:/GenStudio';
+const pw = fs.readFileSync(path.join(ROOT, 'secrets', 'selftest.pw'), 'utf8').trim();
 let cookie = '';
 const H = () => ({ 'x-requested-with': 'genstudio', cookie });
 

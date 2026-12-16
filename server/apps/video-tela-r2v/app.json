@@ -1,6 +1,6 @@
 {
  "name": "Vidéo références → vidéo (tela)",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "users",
  "order": 20,
@@ -124,54 +124,17 @@
   },
   {
    "key": "duration",
-   "type": "select",
-   "label": "Durée",
-   "default": "124",
-   "ui": "chips",
+   "type": "number",
+   "label": "Durée (s)",
+   "default": 5,
+   "ui": "slider",
    "bind": [],
-   "options": [
-    {
-     "value": "73",
-     "label": "3 s",
-     "tela": {
-      "request": {
-       "frames": 73
-      }
-     },
-     "help": "73 images (3 s) : le plus rapide et léger en VRAM (≈ 52 s en 480p sur tela), idéal pour tester."
-    },
-    {
-     "value": "124",
-     "label": "5 s",
-     "tela": {
-      "request": {
-       "frames": 124
-      }
-     },
-     "help": "124 images (5 s) : durée standard (≈ 107 s en 720p sur tela) ; bon compromis temps/VRAM."
-    },
-    {
-     "value": "192",
-     "label": "8 s",
-     "tela": {
-      "request": {
-       "frames": 192
-      }
-     },
-     "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
-    },
-    {
-     "value": "243",
-     "label": "10 s",
-     "tela": {
-      "request": {
-       "frames": 243
-      }
-     },
-     "help": "243 images (10 s) : durée maximale, rendu très long et forte VRAM (risque d’offload en 720p/1080p)."
-    }
-   ],
-   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+   "help": "Durée de sortie de 3 à 15 s ; plus longue = davantage d'images, de temps et de VRAM.",
+   "min": 3,
+   "max": 15,
+   "integer": true,
+   "transform": "secondsToH3Frames",
+   "tela": "frames"
   },
   {
    "key": "lora",
@@ -301,5 +264,76 @@
   }
  ],
  "id": "video-tela-r2v",
- "workflow": "workflow.api.json"
+ "workflow": "workflow.api.json",
+ "task": "create-references",
+ "taskLabel": "Créer depuis des références",
+ "modelLabel": "MiniMax H3 Ref2VA",
+ "capabilities": {
+  "tela": {
+   "engine": "tela",
+   "model": "MiniMax H3 Ref2VA",
+   "simple": [
+    "refs",
+    "ref_videos",
+    "audio_ref",
+    "prompt",
+    "size",
+    "duration"
+   ],
+   "formats": [
+    {
+     "input": "size",
+     "values": [
+      "1280x704",
+      "704x1280",
+      "864x480",
+      "1920x1088"
+     ]
+    }
+   ],
+   "references": {
+    "images": [
+     {
+      "input": "refs",
+      "min": 1,
+      "max": 9
+     }
+    ],
+    "videos": [
+     {
+      "input": "ref_videos",
+      "min": 0,
+      "max": 2
+     }
+    ],
+    "audios": [
+     {
+      "input": "audio_ref",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   },
+   "quality": {
+    "input": "lora",
+    "presets": {
+     "rapide": "turbo4",
+     "equilibre": "pika",
+     "qualite": "none"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 3,
+    "max": 15,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "frameRule": "17k+5",
+    "maxFrames": 362,
+    "transform": "secondsToH3Frames"
+   }
+  }
+ }
 }

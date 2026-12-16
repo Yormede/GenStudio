@@ -16,10 +16,14 @@ import {
 } from './auth.mjs';
 import { listApps, getApp, validateParams, loadApps, getAppIdsByEngine, checkAppAvailability, MEDIA_TYPES } from './apps.mjs';
 import { bus, gpu, comfyAlive } from './comfy.mjs';
-import { getState, setState, queueSnapshot, emitQueue, interruptActive, activeJob } from './queue.mjs';
+import { getState, setState, queueSnapshot, emitQueue, interruptActive, activeJob, isWorkerBusy } from './queue.mjs';
 import { estimateJob } from './estimate.mjs';
 import { telaAlive, telaRuntime } from './tela.mjs';
 import { getComfyRuntime } from './runtime.mjs';
+import {
+  listLlmProfiles, llmStatus, startLlmProfile, stopLlmProfile, setLlmPriority, proxyLlmChat,
+} from './llm.mjs';
+import { gpuLlmStartVerdict } from './gpu-arbitration.mjs';
 
 const COOKIE = 'gs_session';
 const LOCAL_TOKEN_BUF = Buffer.from(fs.readFileSync(path.join(DIRS.secrets, 'local.token'), 'utf8').trim(), 'utf8');
@@ -264,6 +268,7 @@ export function buildApp() {
     }
     return c.json({
       state: getState(), engine, comfy, tela, loaded, gpu,
+      llm: llmStatus(),
       activeJob: active ? {
         id: active.id, appId: active.app_id, engine: activeEngine, stage: active.stage,
         progress: active.progress, startedAt: active.started_at,
@@ -274,6 +279,14 @@ export function buildApp() {
       vramTotalGB: gpu?.memTotal != null ? Math.round(gpu.memTotal / 102.4) / 10 : null,
       temperatureC: gpu?.temp ?? null,
     });
+  });
+
+  // ---- Local LLM launcher -----------------------------------------------------------
+  app.get('/api/llm/profiles', auth, (c) => c.json({ profiles: listLlmProfiles() }));
+  app.get('/api/llm/status', auth, (c) => c.json({ status: llmStatus() }));
+  app.post('/api/llm/chat', auth, async (c) => {
+    const body = await readJsonObj(c);
+    return proxyLlmChat(body);
   });
   app.post('/api/estimate', auth, async (c) => {
     const { appId, params, uploads } = await readJsonObj(c);
@@ -745,6 +758,27 @@ export function buildApp() {
     const { state } = await readJsonObj(c);
     return c.json({ state: await setState(state, c.get('user').id) });
   });
+  A.post('/llm/start', async (c) => {
+    const { profileId, overrides } = await readJsonObj(c);
+    const status = await startLlmProfile({
+      profileId,
+      overrides: overrides || {},
+      allowGpu: () => gpuLlmStartVerdict({ activeJob: !!activeJob(), workerBusy: isWorkerBusy() }),
+    });
+    audit(c.get('user').id, 'llm.start', profileId, { hardware: status.hardware, port: status.port }, ip(c));
+    return c.json({ status });
+  });
+  A.post('/llm/stop', async (c) => {
+    const status = await stopLlmProfile('manual');
+    audit(c.get('user').id, 'llm.stop', status.profileId, null, ip(c));
+    return c.json({ status });
+  });
+  A.put('/llm/priority', async (c) => {
+    const { priority } = await readJsonObj(c);
+    const value = setLlmPriority(priority);
+    audit(c.get('user').id, 'llm.priority', value, null, ip(c));
+    return c.json({ priority: value, status: llmStatus() });
+  });
   A.post('/apps/reload', (c) => { loadApps(); return c.json({ apps: listApps().length }); });
   app.route('/api/admin', A);
   app.all('/api/*', (c) => c.json({ error: 'Introuvable' }, 404));
@@ -762,7 +796,7 @@ export function buildApp() {
     if (!ok) throw err(403, 'interdit');
     await next();
   });
-  app.get('/local/state', async (c) => c.json({ state: getState(), comfy: await comfyAlive(), queue: queueCount(), gpu }));
+  app.get('/local/state', async (c) => c.json({ state: getState(), comfy: await comfyAlive(), queue: queueCount(), gpu, llm: llmStatus().state }));
   app.post('/local/state/:state', async (c) => c.json({ state: await setState(c.req.param('state'), null) }));
   app.all('/local/*', (c) => c.json({ error: 'Introuvable' }, 404));
 

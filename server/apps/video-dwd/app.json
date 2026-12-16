@@ -1,6 +1,6 @@
 {
  "name": "Vidéo 1080p UltraFrame",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "film",
  "order": 19,
@@ -104,50 +104,21 @@
   },
   {
    "key": "duration",
-   "type": "select",
-   "label": "Durée",
-   "default": "124",
-   "ui": "chips",
-   "options": [
-    {
-     "value": "73",
-     "label": "3 s",
-     "set": [
-      [
-       "8",
-       "frames",
-       73
-      ]
-     ],
-     "help": "73 images (3 s) : le plus rapide et léger en VRAM, idéal pour tester."
-    },
-    {
-     "value": "124",
-     "label": "5 s",
-     "set": [
-      [
-       "8",
-       "frames",
-       124
-      ]
-     ],
-     "help": "124 images (5 s) : durée standard (~95 s en 1080p à chaud) ; bon compromis temps/VRAM."
-    },
-    {
-     "value": "192",
-     "label": "8 s",
-     "set": [
-      [
-       "8",
-       "frames",
-       192
-      ]
-     ],
-     "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
-    }
+   "type": "number",
+   "label": "Durée (s)",
+   "default": 5,
+   "ui": "slider",
+   "bind": [
+    [
+     "8",
+     "frames"
+    ]
    ],
-   "bind": [],
-   "help": "Durée de sortie ; plus longue = davantage d’images, de temps et de VRAM."
+   "help": "Durée de sortie de 3 à 15 s ; plus longue = davantage d'images, de temps et de VRAM.",
+   "min": 3,
+   "max": 15,
+   "integer": true,
+   "transform": "secondsToH3Frames"
   },
   {
    "key": "mode",
@@ -213,5 +184,55 @@
  ],
  "id": "video-dwd",
  "workflow": "workflow.api.json",
- "source": "05_DWD_UltraFrame_RTX3090_24GB_Starter"
+ "source": "05_DWD_UltraFrame_RTX3090_24GB_Starter",
+ "task": "create-text",
+ "taskLabel": "Créer depuis un texte",
+ "modelLabel": "MiniMax H3 Ref2VA · DWD UltraFrame",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "MiniMax H3 Ref2VA · DWD UltraFrame",
+   "simple": [
+    "prompt",
+    "sound",
+    "format",
+    "duration"
+   ],
+   "formats": [
+    {
+     "input": "format",
+     "values": [
+      "land1080",
+      "port1080",
+      "fast720"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "mode",
+    "presets": {
+     "rapide": "draft",
+     "equilibre": "fast",
+     "qualite": "cinema"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "slider",
+    "min": 3,
+    "max": 15,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "frameRule": "17k+5",
+    "maxFrames": 362,
+    "transform": "secondsToH3Frames"
+   }
+  }
+ }
 }

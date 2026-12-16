@@ -1,7 +1,7 @@
 {
  "id": "video-tela-dub",
  "name": "Doubler une vidéo (tela)",
- "category": "Vidéo",
+ "category": "video",
  "kind": "video",
  "icon": "volume",
  "order": 24,
@@ -88,7 +88,7 @@
    "bind": [],
    "options": [
     {
-     "value": "73",
+     "value": "3",
      "label": "3 s",
      "tela": {
       "request": {
@@ -98,7 +98,7 @@
      "help": "73 images (3 s) : le plus rapide et léger en VRAM ; à assortir à une vidéo de 3 s."
     },
     {
-     "value": "124",
+     "value": "5",
      "label": "5 s",
      "tela": {
       "request": {
@@ -108,7 +108,7 @@
      "help": "124 images (5 s) : temps et VRAM moyens ; à assortir à une vidéo de 5 s."
     },
     {
-     "value": "192",
+     "value": "8",
      "label": "8 s",
      "tela": {
       "request": {
@@ -118,7 +118,12 @@
      "help": "192 images (8 s) : plan plus long, temps et VRAM nettement plus élevés."
     }
    ],
-   "help": "Durée à doubler ; garde idéalement la longueur de la vidéo source."
+   "help": "Durée à doubler ; garde idéalement la longueur de la vidéo source.",
+   "legacyValues": {
+    "73": "3",
+    "124": "5",
+    "192": "8"
+   }
   },
   {
    "key": "lora",
@@ -247,5 +252,54 @@
    "help": "Vide = aléatoire ; fixe pour reproduire une ambiance."
   }
  ],
- "workflow": "workflow.api.json"
+ "workflow": "workflow.api.json",
+ "task": "dub-video",
+ "taskLabel": "Doubler une vidéo",
+ "modelLabel": "MiniMax H3 Ref2VA",
+ "capabilities": {
+  "tela": {
+   "engine": "tela",
+   "model": "MiniMax H3 Ref2VA",
+   "simple": [
+    "video",
+    "prompt",
+    "size",
+    "duration"
+   ],
+   "formats": [
+    {
+     "input": "size",
+     "values": [
+      "864x480",
+      "1280x704",
+      "704x1280"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": "lora",
+    "presets": {
+     "rapide": "turbo4",
+     "equilibre": "pika",
+     "qualite": "none"
+    }
+   },
+   "duration": {
+    "input": "duration",
+    "mode": "select",
+    "min": 3,
+    "max": 8,
+    "step": 1,
+    "unit": "s",
+    "fps": 24,
+    "maxFrames": 192,
+    "note": "Plage applicative actuelle, à assortir à la vidéo source."
+   }
+  }
+ }
 }

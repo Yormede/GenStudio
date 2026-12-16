@@ -19,7 +19,10 @@ GenStudio est une file d'attente multi-utilisateurs de génération IA : images,
 ## Fonctionnalités
 
 - File d'attente partagée : un seul rendu GPU à la fois, priorité par joker, annulation, modification d'un prompt en attente et remboursement du joker si l'annulation intervient avant le démarrage.
+- Navigation par intention : **Image**, **Vidéo** et **Texte**, puis choix de la tâche, du modèle et du moteur. La vue simple garde les réglages essentiels ; « Réglages avancés » conserve tous les paramètres existants.
+- Capacités déclarées par modèle et moteur : formats, références, qualité possible et durée réelle. Les modes MiniMax H3 exposent un curseur jusqu'à 15 s (362 images après alignement `17k + 5`), contrôlé côté interface et serveur.
 - 21 modes intégrés, répartis entre ComfyUI et tela. GenStudio pilote une instance ComfyUI dédiée sur le port `8190`, séparée de Comfy Desktop (`8188`), et le moteur tela sur `18765`.
+- Lanceur de LLM local dans **Texte** : six profils Qwen4/Bonsai versionnés, lancement et arrêt par l'administrateur, chat authentifié en streaming, priorité envers les générations ou le LLM, reprise automatique du profil GPU après la file.
 - Modes image et édition avec Qwen-Image 2.1 ; vidéo MiniMax H3 avec texte, image, références, extension, modification et doublage ; modes tela FL2VA et Ref2VA ; vidéo 1080p DWD UltraFrame ; LTX-2.5 ; objet 3D TRELLIS.2 ou Pixal3D ; upscale SeedVR2 et RelayVSR.
 - Estimation avant rendu : durée, VRAM, RAM disponible, blocs tela diffusés depuis la RAM, ralentissement estimé et alertes mémoire, à partir de l'historique des rendus réussis et de la taille réelle des modèles installés.
 - PWA vanilla JavaScript : formulaire adaptatif, galerie avec recherche et filtres, profils de réglages, favoris, variante avec nouveau seed, réutilisation d'un rendu comme entrée, notification SSE et aide intégrée.
@@ -91,7 +94,8 @@ GenStudio est une file d'attente multi-utilisateurs de génération IA : images,
 
 ```text
 server/src/        API Hono, SQLite, worker, ComfyUI, tela, estimation
-server/apps/       un dossier par mode : app.json + workflow.api.json
+server/apps/       un dossier par mode : app.json (tâche, capacités, inputs) + workflow.api.json
+server/src/llm.mjs et server/llm-profiles.json  lanceur LLM local et profils versionnés
 web/               PWA vanilla JavaScript
 tools/             exploitation, conversion, téléchargement et tests
 workflows/         modèles de workflows et fichiers d'origine

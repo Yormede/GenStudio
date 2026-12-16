@@ -68,6 +68,7 @@ const P = {
   volume: 'M4 10v4h4l5 4V6l-5 4z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12',
   info: 'M12 11v6 M12 7h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4',
+  message: 'M4 5h16v12H8l-4 4z M8 9h8 M8 13h5',
 };
 const icon = (n, extra = {}) => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra },
   ...(P[n] || P.sparkles).split(' M').map((d, i) => h('path', { d: (i ? 'M' : '') + d })));
@@ -146,11 +147,16 @@ const fmtDur = (s) => s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s
 const fmtDate = (t) => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // ---------- state ----------
+const initialView = readStorage('gs_view') === 'create' ? 'image' : (readStorage('gs_view') || 'image');
 const S = {
-  user: null, apps: [], view: readStorage('gs_view') || 'create',
+  user: null, apps: [], view: initialView,
   queue: { state: 'online', jobs: [] }, gpu: null, profiles: [],
   runtime: null,
-  form: { appId: readStorage('gs_app') || null, values: {}, cat: null, uploads: {}, uploadMeta: {} },
+  llm: { profiles: [], status: null, chat: [], sending: false },
+  form: {
+    appId: readStorage('gs_app') || null, values: {}, uploads: {}, uploadMeta: {},
+    taskByCategory: {}, selected: {},
+  },
   gallery: {
     jobs: [], loading: false, end: false, cursor: null, seq: 0, debounce: null, all: false, fav: false,
     filters: { q: '', app: '', engine: '', lora: '', from: '', to: '', duration: '', format: '', sort: 'recent' },
@@ -159,6 +165,7 @@ const S = {
 let es = null;
 let statusPoller = null;
 let statusDebounce = null;
+let llmPollTimer = null;
 
 function runtimeShortName(name) {
   if (!name) return '';
@@ -178,23 +185,28 @@ function runtimeShortName(name) {
 function runtimeBar() {
   const r = S.runtime;
   if (!r) return h('section', { class: 'runtime-bar loading', id: 'runtime-bar' }, 'État du serveur…');
-  const engine = r.engine === 'tela' ? 'Tela' : r.engine === 'comfy' ? 'ComfyUI' : 'Aucun moteur';
+  const llm = r.llm || {};
+  const llmActive = ['loading', 'ready'].includes(llm.state);
+  const gpuLlm = llmActive && llm.hardware === 'gpu';
+  const shownEngine = r.engine || (llmActive ? 'llm' : null);
+  const engine = shownEngine === 'tela' ? 'Tela' : shownEngine === 'comfy' ? 'ComfyUI' : shownEngine === 'llm' ? 'LLM' : 'Aucun moteur';
   const loaded = r.loaded || {};
   const active = r.activeJob;
   const app = active ? S.apps.find((a) => a.id === active.appId) : null;
   const stateLabel = r.state === 'online' ? null : r.state === 'paused' ? 'Pause' : 'Hors ligne';
-  const model = loaded.model ? runtimeShortName(loaded.model) : (active ? 'Chargement…' : 'Aucun modèle chargé');
-  const lora = loaded.lora ? `LoRA ${runtimeShortName(loaded.lora)}` : 'sans LoRA';
+  const model = !r.engine && llmActive ? (llm.profileName || llm.profileId) : loaded.model ? runtimeShortName(loaded.model) : (active ? 'Chargement…' : 'Aucun modèle chargé');
+  const lora = !r.engine && llmActive ? (llm.hardware === 'cpu' ? 'processeur' : 'GPU') : loaded.lora ? `LoRA ${runtimeShortName(loaded.lora)}` : 'sans LoRA';
   const vram = r.vramUsedGB != null && r.vramTotalGB != null ? `${String(r.vramUsedGB).replace('.', ',')} / ${String(r.vramTotalGB).replace('.', ',')} Go` : '—';
   const temp = r.temperatureC != null ? `${Math.round(r.temperatureC)} °C` : '—';
   const progress = `${Math.round((active?.progress || 0) * 100)} %`;
   const stage = active?.stage ? (/%\s*$/.test(active.stage) ? active.stage : `${active.stage} · ${progress}`) : progress;
   const render = active
     ? `Rendu #${active.id} · ${app?.name || active.appId} · ${stage}`
-    : r.queueCount ? `${r.queueCount} en attente` : 'Aucun rendu en cours';
-  return h('section', { class: `runtime-bar ${r.engine ? 'active' : 'idle'}`, id: 'runtime-bar', 'aria-label': 'État du serveur' },
+    : gpuLlm && r.queueCount && llm.priority === 'llm' ? 'GPU occupé par le LLM — générations en attente'
+      : r.queueCount ? `${r.queueCount} en attente` : 'Aucun rendu en cours';
+  return h('section', { class: `runtime-bar ${shownEngine ? 'active' : 'idle'}`, id: 'runtime-bar', 'aria-label': 'État du serveur' },
     h('div', { class: 'runtime-engine' },
-      h('span', { class: `dot ${r.engine ? 'online' : 'offline'}` }),
+      h('span', { class: `dot ${shownEngine ? 'online' : 'offline'}` }),
       h('b', {}, engine),
       stateLabel ? h('span', { class: 'tag j' }, stateLabel) : null),
     h('div', { class: 'runtime-model', title: `${loaded.model || model} · ${loaded.lora || lora}` },
@@ -238,6 +250,7 @@ function connectEvents() {
 function go(view) {
   if (S.view === view) return;
   S.view = view; writeStorage('gs_view', view);
+  window.scrollTo(0, 0);
   if (document.startViewTransition) document.startViewTransition(() => render()); else render();
 }
 
@@ -250,8 +263,10 @@ async function boot() {
 }
 async function afterLogin() {
   if (S.user.mustChangePassword) return;
-  const [{ apps }, { profiles }] = await Promise.all([api('/api/apps'), api('/api/profiles')]);
-  S.apps = apps; S.profiles = profiles;
+  const [{ apps }, { profiles }, { profiles: llmProfiles }, { status: llmStatus }] = await Promise.all([
+    api('/api/apps'), api('/api/profiles'), api('/api/llm/profiles'), api('/api/llm/status'),
+  ]);
+  S.apps = apps; S.profiles = profiles; S.llm.profiles = llmProfiles; S.llm.status = llmStatus;
   if (!S.apps.find((a) => a.id === S.form.appId)) S.form.appId = S.apps[0]?.id;
   connectEvents();
   await refreshStatus();
@@ -264,9 +279,13 @@ function render() {
   root.replaceChildren();
   if (!S.user) return root.append(viewLogin());
   if (S.user.mustChangePassword) return root.append(viewForcePassword());
-  const views = { create: viewCreate, queue: viewQueue, gallery: viewGallery, admin: viewAdmin, me: viewMe, help: viewAide };
-  if (S.view === 'admin' && S.user.role !== 'admin') S.view = 'create';
-  root.append(h('div', { class: 'shell' }, nav(), h('main', { class: 'main' }, runtimeBar(), S.view === 'help' ? null : tutoBanner(), (views[S.view] || viewCreate)())));
+  const views = {
+    image: () => viewCreate('image'), video: () => viewCreate('video'), text: viewText,
+    queue: viewQueue, gallery: viewGallery, admin: viewAdmin, me: viewMe, help: viewAide,
+  };
+  if (!views[S.view]) S.view = 'image';
+  if (S.view === 'admin' && S.user.role !== 'admin') S.view = 'image';
+  root.append(h('div', { class: 'shell' }, nav(), h('main', { class: 'main' }, runtimeBar(), S.view === 'help' ? null : tutoBanner(), views[S.view]())));
 }
 
 function hideTutoBanner() {
@@ -295,8 +314,12 @@ function tutoBanner() {
 
 function nav() {
   const mine = S.queue.jobs.filter((j) => j.mine).length;
-  const items = [['create', 'plus', 'Créer'], ['queue', 'list', 'File', S.queue.jobs.length || null], ['gallery', 'grid', 'Galerie'],
-    ...(S.user.role === 'admin' ? [['admin', 'shield', 'Admin']] : []), ['me', 'user', 'Moi']];
+  const items = [
+    ['image', 'image', 'Image'], ['video', 'film', 'Vidéo'], ['text', 'message', 'Texte'],
+    ['queue', 'list', 'File', S.queue.jobs.length || null], ['gallery', 'grid', 'Galerie'],
+    ...(S.user.role === 'admin' ? [['admin', 'shield', 'Admin']] : []),
+    ['help', 'info', 'Aide'], ['me', 'user', 'Moi'],
+  ];
   return h('nav', { class: 'nav', id: 'nav', 'aria-label': 'Navigation principale' },
     h('div', { class: 'brand' }, h('img', { src: '/icon.svg', alt: '' }), 'GenStudio'),
     items.map(([v, ic, label, badge]) => h('button', { type: 'button', class: S.view === v ? 'on' : '', onclick: () => go(v), 'aria-label': label, 'aria-current': S.view === v ? 'page' : null },
@@ -334,16 +357,93 @@ function viewForcePassword() {
 }
 
 // ---------- create ----------
-function viewCreate() {
-  const app = S.apps.find((a) => a.id === S.form.appId);
-  const cats = [...new Set(S.apps.map((a) => a.category))];
-  S.form.cat = app?.category || cats[0];
+function appCapability(app) {
+  return app?.capabilities?.[app.engine || 'comfy'] || null;
+}
+
+function h3FramesFor(seconds) {
+  const f = Math.max(5, Math.round(Number(seconds || 0) * 24));
+  return f + ((5 - (f % 17)) + 17) % 17;
+}
+
+function capabilityInput(app, raw) {
+  const cap = appCapability(app);
+  const inp = { ...raw };
+  if (cap?.duration?.input === inp.key) {
+    Object.assign(inp, {
+      type: 'number', ui: 'slider', min: cap.duration.min, max: cap.duration.max,
+      step: cap.duration.step ?? 1, unit: cap.duration.unit || 's',
+      fps: cap.duration.fps, frameRule: cap.duration.frameRule,
+    });
+  }
+  const format = (cap?.formats || []).find((f) => f.input === inp.key);
+  if (format?.values && inp.options) inp.options = inp.options.filter((o) => format.values.includes(o.value));
+  for (const entries of Object.values(cap?.references || {})) {
+    const ref = (entries || []).find((r) => r.input === inp.key);
+    if (ref) { inp.min = ref.min; inp.max = ref.max; }
+  }
+  return inp;
+}
+
+function qualityPresetField(app, cap, values) {
+  const q = cap?.quality;
+  if (!q) return null;
+  if (!q.input) {
+    return h('div', { class: 'f' },
+      h('span', { class: 'field-label' }, h('span', {}, 'Qualité'), helpButton(q.note || 'Ce mode a un seul niveau de qualité.', 'Qualité')),
+      h('div', { class: 'chips' }, h('span', { class: 'chip on', 'aria-disabled': 'true' }, 'Équilibré fixe')));
+  }
+  const labels = [['rapide', 'Rapide'], ['equilibre', 'Équilibré'], ['qualite', 'Qualité']];
+  return h('div', { class: 'f' },
+    h('span', { class: 'field-label' }, h('span', {}, 'Qualité'), helpButton(q.note || 'Règle plusieurs paramètres d’un coup. Le détail reste disponible dans Réglages avancés.', 'Qualité')),
+    h('div', { class: 'chips' }, labels.map(([key, label]) => {
+      const value = q.presets?.[key];
+      const disabled = value === null || value === undefined;
+      const active = !disabled && String(values[q.input]) === String(value);
+      return h('button', {
+        type: 'button', class: `chip ${active ? 'on' : ''}`, disabled, 'aria-pressed': String(active),
+        title: disabled ? 'Ce mode ne propose pas ce niveau.' : null,
+        onclick: () => { values[q.input] = value; render(); },
+      }, label);
+    })));
+}
+
+function viewCreate(kind) {
+  const apps = S.apps.filter((a) => a.category === kind);
+  const title = kind === 'video' ? 'Vidéo' : 'Image';
+  if (!apps.length) return h('div', { class: 'enter' }, topbar(title, jokerPill()), h('div', { class: 'empty' }, 'Aucun mode disponible.'));
+  const taskMap = new Map();
+  for (const a of apps) if (a.task) taskMap.set(a.task, a.taskLabel || a.task);
+  const tasks = [...taskMap.entries()];
+  let task = S.form.taskByCategory[kind];
+  if (!taskMap.has(task)) task = tasks[0]?.[0] || null;
+  if (task) S.form.taskByCategory[kind] = task;
+  const modes = apps.filter((a) => a.task === task);
+  const app = modes.find((a) => a.id === (S.form.selected[kind] || S.form.appId)) || modes[0];
+  if (!app) return h('div', { class: 'enter' }, topbar(title, jokerPill()), h('div', { class: 'empty' }, 'Aucun mode disponible.'));
+  S.form.selected[kind] = app.id;
+  S.form.appId = app.id;
   const values = (S.form.values[app?.id] ||= {});
-  const modes = S.apps.filter((a) => a.category === S.form.cat);
+  for (const inp of app.inputs || []) {
+    if (values[inp.key] === undefined && inp.default !== undefined) values[inp.key] = inp.default;
+    if (inp.multiple && !Array.isArray(values[inp.key])) values[inp.key] = values[inp.key] ? [values[inp.key]] : [];
+  }
+  const cap = appCapability(app);
+  const simpleKeys = cap?.simple || (app.inputs || []).filter((i) => !i.advanced).map((i) => i.key);
+  const simpleSet = new Set(simpleKeys);
 
   const fields = h('div', { class: 'stack' });
   const adv = h('div', { class: 'stack' });
-  for (const inp of app?.inputs || []) (inp.advanced ? adv : fields).append(field(app, inp, values));
+  for (const key of simpleKeys) {
+    const raw = (app.inputs || []).find((i) => i.key === key);
+    if (raw) fields.append(field(app, capabilityInput(app, raw), values));
+  }
+  const quality = qualityPresetField(app, cap, values);
+  if (quality) fields.append(quality);
+  for (const note of cap?.notes || []) fields.append(h('div', { class: 'small muted' }, note));
+  for (const raw of app.inputs || []) {
+    if (!simpleSet.has(raw.key)) adv.append(field(app, capabilityInput(app, raw), values));
+  }
   const estimateEl = h('div', { class: 'estimate loading', 'aria-live': 'polite' }, h('span', {}, 'Estimation en cours…'));
   const recalc = () => { if (app) queueEstimate(app, values, estimateEl); };
   fields.addEventListener('input', recalc);
@@ -360,20 +460,34 @@ function viewCreate() {
   const profSel = h('select', { class: 'in', 'aria-label': 'Charger un profil enregistré', onchange: (e) => {
     const p = S.profiles.find((x) => String(x.id) === e.target.value); if (!p) return;
     const profileApp = S.apps.find((a) => a.id === p.app_id);
-    S.form.appId = p.app_id; S.form.values[p.app_id] = expandLegacyParams(profileApp, p.params); render(); toast(`Profil « ${p.name} » chargé`);
+    if (!profileApp) return;
+    S.form.taskByCategory[profileApp.category] = profileApp.task;
+    S.form.selected[profileApp.category] = profileApp.id;
+    S.form.appId = p.app_id; S.form.values[p.app_id] = expandLegacyParams(profileApp, p.params);
+    S.view = profileApp.category; writeStorage('gs_view', S.view); render(); toast(`Profil « ${p.name} » chargé`);
   } }, h('option', { value: '' }, 'Charger un profil…'), S.profiles.map((p) => h('option', { value: p.id }, `${p.name} · ${S.apps.find((a) => a.id === p.app_id)?.name || p.app_id}`)));
 
   return h('div', { class: 'enter' },
-    topbar('Créer', jokerPill()),
+    topbar(title, jokerPill()),
     S.queue.state !== 'online' ? stateBanner() : null,
-    h('div', { class: 'cats', role: 'group', 'aria-label': 'Catégories' }, cats.map((c) => h('button', { type: 'button', class: `chip ${c === S.form.cat ? 'on' : ''}`, 'aria-pressed': String(c === S.form.cat), onclick: () => {
-      const first = S.apps.find((a) => a.category === c); S.form.appId = first.id; writeStorage('gs_app', first.id); render();
-    } }, c))),
+    h('div', { class: 'sect' }, 'Que veux-tu faire ?'),
+    h('div', { class: 'task-grid', role: 'group', 'aria-label': 'Tâches disponibles' }, tasks.map(([id, label]) => h('button', {
+      type: 'button', class: `task-btn ${id === task ? 'on' : ''}`, 'aria-pressed': String(id === task),
+      onclick: () => {
+        S.form.taskByCategory[kind] = id;
+        const first = apps.find((a) => a.task === id);
+        if (first) { S.form.selected[kind] = first.id; writeStorage('gs_app', first.id); }
+        render();
+      },
+    }, label))),
+    h('div', { class: 'sect' }, 'Modèle et moteur'),
     h('div', { class: 'modes', style: { margin: '14px 0 18px' } }, modes.map((m) => h('button', { type: 'button', class: `mode ${m.id === app?.id ? 'on' : ''}`, 'aria-pressed': String(m.id === app?.id), onclick: () => {
-      S.form.appId = m.id; writeStorage('gs_app', m.id); render();
+      S.form.selected[kind] = m.id; S.form.appId = m.id; writeStorage('gs_app', m.id); render();
       if (innerWidth < 900) setTimeout(() => $('#create-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
     } },
-      h('div', { class: 'ic' }, icon(m.icon)), h('b', {}, m.name), h('span', {}, m.missing?.length ? '⏳ Modèles en cours d’installation' : m.description)))),
+      h('div', { class: 'ic' }, icon(m.icon)), h('b', {}, m.modelLabel || m.name),
+      h('span', { class: 'model-sub' }, `${m.engine === 'tela' ? 'Tela' : 'ComfyUI'} · ${m.name}`),
+      h('span', {}, m.missing?.length ? '⏳ Modèles en cours d’installation' : m.description)))),
     app ? h('div', { class: 'create-grid', id: 'create-form' },
       h('div', { class: 'card stack' }, fields, adv.childElementCount ? h('details', { class: 'adv' }, h('summary', {}, 'Réglages avancés'), adv) : null),
       h('div', { class: 'create-side stack' },
@@ -386,6 +500,17 @@ function viewCreate() {
           myQueued ? h('button', { class: 'btn ghost', onclick: () => go('queue') }, `Voir mes ${myQueued} en cours →`) : null),
         h('div', { class: 'card stack' }, h('b', {}, 'Profils'), profSel,
           h('button', { class: 'btn sm', onclick: () => saveProfile(app, values) }, icon('save'), 'Enregistrer ces réglages')))) : h('div', { class: 'empty' }, 'Aucun mode disponible.'));
+}
+
+function openAppForm(appId, loadedValues = null) {
+  const app = S.apps.find((a) => a.id === appId);
+  if (!app) return;
+  S.form.taskByCategory[app.category] = app.task;
+  S.form.selected[app.category] = app.id;
+  S.form.appId = app.id;
+  if (loadedValues) S.form.values[app.id] = loadedValues;
+  writeStorage('gs_app', app.id);
+  if (S.view === app.category) render(); else go(app.category);
 }
 
 function field(app, inp, values) {
@@ -423,7 +548,28 @@ function field(app, inp, values) {
     case 'number': {
       if (inp.ui === 'slider') {
         const out = h('b', {}, values[inp.key]);
-        return lab(h('input', { type: 'range', min: inp.min, max: inp.max, step: 1, value: values[inp.key], oninput: (e) => { set(Number(e.target.value)); out.textContent = e.target.value; } }), h('span', { class: 'dim' }, ' · ', out, inp.key === 'duration' ? ' s' : ''));
+        const detail = h('span', { class: 'small dim' });
+        const sync = () => {
+          const v = Number(values[inp.key]);
+          out.textContent = String(v).replace('.', ',');
+          if (inp.fps && inp.frameRule === '17k+5') {
+            const frames = h3FramesFor(v);
+            detail.textContent = ` · ${frames} images (${(frames / inp.fps).toFixed(2).replace('.', ',')} s)`;
+          } else {
+            detail.textContent = '';
+          }
+        };
+        sync();
+        const range = h('input', {
+          type: 'range', min: inp.min, max: inp.max, step: inp.step ?? 1, value: values[inp.key],
+          oninput: (e) => { set(Number(e.target.value)); sync(); },
+        });
+        return h('label', { class: 'f' }, labelLine(),
+          h('div', { class: 'slider-wrap' },
+            h('div', { class: 'slider-head' },
+              h('span', { class: 'slider-val' }, out, inp.unit || (inp.key === 'duration' ? ' s' : '')),
+              detail),
+            range));
       }
       return lab(h('input', { class: 'in', type: 'number', min: inp.min, max: inp.max, value: values[inp.key], oninput: (e) => set(Number(e.target.value)) }));
     }
@@ -658,7 +804,7 @@ function viewQueue() {
 }
 function fillQueue(list) {
   list.replaceChildren(...(S.queue.jobs.length ? S.queue.jobs.map(queueItem)
-    : [h('div', { class: 'empty' }, icon('list'), h('div', {}, 'Rien en attente.'), h('button', { class: 'btn', style: { marginTop: '14px' }, onclick: () => go('create') }, 'Créer quelque chose'))]));
+    : [h('div', { class: 'empty' }, icon('list'), h('div', {}, 'Rien en attente.'), h('button', { class: 'btn', style: { marginTop: '14px' }, onclick: () => go('image') }, 'Créer quelque chose'))]));
 }
 function refreshLive() {
   const list = $('#queue-list'); if (list) fillQueue(list);
@@ -801,6 +947,10 @@ let mvLoaded = null;
 const loadModelViewer = () => (mvLoaded ||= import('/vendor/model-viewer.min.js').catch(() => null));
 function expandLegacyParams(app, raw) {
   const params = { ...(raw || {}) };
+  for (const inp of app?.inputs || []) {
+    const mapped = inp.legacyValues?.[String(params[inp.key])];
+    if (mapped !== undefined) params[inp.key] = mapped;
+  }
   for (const [target, legacy] of Object.entries(app?.legacyLists || {})) {
     if (params[target] === undefined) {
       const values = (legacy || []).map((k) => params[k]).filter(Boolean);
@@ -848,7 +998,7 @@ function openJob(j) {
     h('div', { class: 'row' },
       j.outputs.map((x) => h('a', { class: 'btn sm', href: fileURL(j, x) + '?dl=1', download: x.name }, icon('download'), x.name.split('.').pop().toUpperCase())),
       fav,
-      h('button', { class: 'btn sm', onclick: () => { S.form.appId = j.appId; S.form.values[j.appId] = expandLegacyParams(app, j.params); close(); go('create'); } }, icon('copy'), 'Réutiliser'),
+      h('button', { class: 'btn sm', onclick: () => { const v = expandLegacyParams(app, j.params); close(); openAppForm(j.appId, v); } }, icon('copy'), 'Réutiliser'),
       h('button', { class: 'btn sm', onclick: async () => { try { await api(`/api/jobs/${j.id}/retry?newSeed=1`, { method: 'POST' }); toast('Relancé avec un nouveau seed', 'ok'); } catch (e) { toast(e.message, 'err'); } } }, icon('redo'), 'Variante'),
       o?.kind === 'image' ? h('button', { class: 'btn sm', onclick: () => reuseOutput(j, o, 'video-i2v', 'image', close) }, icon('play'), 'Animer') : null,
       o?.kind === 'image' ? h('button', { class: 'btn sm', onclick: () => reuseOutput(j, o, 'model-3d', 'image', close) }, icon('cube'), 'En 3D') : null,
@@ -865,8 +1015,8 @@ function openJob(j) {
 async function reuseOutput(j, o, targetApp, key, close) {
   try {
     const { id } = await api(`/api/jobs/${j.id}/outputs/${encodeURIComponent(o.name)}/reuse`, { method: 'POST' });
-    S.form.appId = targetApp; S.form.values[targetApp] = { ...(S.form.values[targetApp] || {}), [key]: id };
-    close(); go('create');
+    const values = { ...(S.form.values[targetApp] || {}), [key]: id };
+    close(); openAppForm(targetApp, values);
   } catch (e) { toast(e.message, 'err'); }
 }
 
@@ -897,6 +1047,242 @@ function confirmModal(text) {
     const close = openModal(h('div', { class: 'stack' }, h('b', {}, text),
       h('div', { class: 'row' }, h('button', { class: 'btn grow', onclick: () => { close(); res(false); } }, 'Annuler'), h('button', { class: 'btn primary grow', onclick: () => { close(); res(true); } }, 'Confirmer'))));
   });
+}
+
+// ---------- texte / LLM local ----------
+function llmStateLabel(state) {
+  return { stopped: 'Arrêté', loading: 'Chargement…', ready: 'Prêt', error: 'Erreur' }[state] || 'Arrêté';
+}
+
+function llmFingerprint(status) {
+  return JSON.stringify([
+    status?.state, status?.profileId, status?.priority, status?.error,
+    (status?.logs || []).at(-1) || '', status?.deferred, status?.resumePending,
+  ]);
+}
+
+function scheduleLlmPoll() {
+  if (llmPollTimer) return;
+  const tick = async () => {
+    llmPollTimer = null;
+    if (S.view !== 'text') return;
+    const before = llmFingerprint(S.llm.status);
+    try {
+      const { status } = await api('/api/llm/status');
+      S.llm.status = status;
+      if (before !== llmFingerprint(status)) render();
+    } catch { /* le prochain essai réessaiera */ }
+    if (S.view === 'text') llmPollTimer = setTimeout(tick, 2000);
+  };
+  llmPollTimer = setTimeout(tick, 2000);
+}
+
+function numField(label, value, min, max, disabled = false) {
+  return h('label', { class: 'f' }, h('span', {}, label),
+    h('input', { class: 'in', type: 'number', min, max, value, disabled }));
+}
+
+function renderChatMessages(container) {
+  const messages = S.llm.chat;
+  if (!messages.length) {
+    container.replaceChildren(h('div', { class: 'empty small' }, 'Écris un message pour tester le modèle.'));
+    return;
+  }
+  container.replaceChildren(...messages.map((m) => {
+    const reasoning = m.reasoning ? h('div', { class: 'chat-reasoning small dim' }, m.reasoning) : null;
+    const body = h('div', { class: 'chat-text' }, m.content || (m.streaming ? '…' : ''));
+    m._dom = { body, reasoning };
+    return h('div', { class: `chat-msg ${m.role} ${m.error ? 'error' : ''}` },
+      h('b', {}, m.role === 'user' ? 'Toi' : 'LLM'),
+      reasoning ? h('details', {}, h('summary', {}, 'Réflexion'), reasoning) : null,
+      body);
+  }));
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendLlmChat({ input, sendBtn, container, temperature, thinking }) {
+  const text = input.value.trim();
+  if (!text || S.llm.sending) return;
+  const history = S.llm.chat
+    .filter((m) => !m.error && m.content.trim() && !m.streaming)
+    .slice(-39)
+    .map((m) => ({ role: m.role, content: m.content }));
+  S.llm.chat.push({ role: 'user', content: text });
+  const assistant = { role: 'assistant', content: '', reasoning: '', streaming: true };
+  S.llm.chat.push(assistant);
+  input.value = '';
+  S.llm.sending = true;
+  sendBtn.disabled = true;
+  renderChatMessages(container);
+  try {
+    const response = await fetch('/api/llm/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-requested-with': 'genstudio' },
+      body: JSON.stringify({
+        messages: [...history, { role: 'user', content: text }],
+        temperature: Number(temperature.value),
+        enableThinking: thinking.checked,
+        maxTokens: 512,
+      }),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `Erreur ${response.status}`);
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let done = false;
+    while (!done) {
+      const part = await reader.read();
+      if (part.done) break;
+      buffer += decoder.decode(part.value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload) continue;
+        if (payload === '[DONE]') { done = true; break; }
+        let chunk;
+        try { chunk = JSON.parse(payload); } catch { continue; }
+        const delta = chunk.choices?.[0]?.delta || {};
+        if (typeof delta.reasoning_content === 'string') assistant.reasoning += delta.reasoning_content;
+        if (typeof delta.content === 'string') assistant.content += delta.content;
+        if (assistant._dom) {
+          assistant._dom.body.textContent = assistant.content || (assistant.streaming ? '…' : '');
+          if (assistant.reasoning && assistant._dom.reasoning) assistant._dom.reasoning.textContent = assistant.reasoning;
+        }
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+    if (!assistant.content && !assistant.reasoning) assistant.content = 'Réponse vide.';
+  } catch (e) {
+    assistant.content = `Erreur : ${e.message}`;
+    assistant.error = true;
+  } finally {
+    assistant.streaming = false;
+    S.llm.sending = false;
+    renderChatMessages(container);
+    sendBtn.disabled = !(S.llm.status?.state === 'ready');
+  }
+}
+
+function llmProfileCard(p, status) {
+  const busy = ['loading', 'ready'].includes(status.state);
+  const current = status.profileId === p.id;
+  const currentBusy = current && busy;
+  const limits = p.limits || {};
+  const ctx = h('input', { class: 'in', type: 'number', min: limits.ctxMin, max: limits.ctxMax, value: p.ctx });
+  const kv = h('select', { class: 'in' }, (limits.kv || []).map((v) => h('option', { value: v, selected: p.kv === v }, v)));
+  const mtp = h('input', { class: 'in', type: 'number', min: 0, max: limits.mtpMax, value: p.hardware === 'cpu' ? 0 : p.mtp, disabled: p.hardware === 'cpu' });
+  const threads = h('input', { class: 'in', type: 'number', min: limits.threadsMin, max: limits.threadsMax, value: p.threads });
+  const parallel = h('input', { class: 'in', type: 'number', min: limits.parallelMin, max: limits.parallelMax, value: p.parallel });
+  const port = h('input', { class: 'in', type: 'number', min: limits.portMin, max: limits.portMax, value: p.port });
+  const start = h('button', {
+    type: 'button', class: 'btn primary', disabled: !p.available || busy,
+    title: !p.available ? p.reason : busy ? 'Un profil LLM est déjà actif.' : null,
+    onclick: async () => {
+      start.disabled = true;
+      try {
+        const { status: next } = await api('/api/admin/llm/start', {
+          method: 'POST',
+          body: {
+            profileId: p.id,
+            overrides: {
+              ctx: Number(ctx.value), kv: kv.value, mtp: Number(mtp.value || 0),
+              threads: Number(threads.value), parallel: Number(parallel.value), port: Number(port.value),
+            },
+          },
+        });
+        S.llm.status = next; toast(`${p.name} : démarrage lancé`, 'ok'); render(); scheduleLlmPoll();
+      } catch (e) { toast(e.message, 'err'); start.disabled = false; }
+    },
+  }, icon('play'), 'Démarrer');
+  const stop = h('button', {
+    type: 'button', class: 'btn danger',
+    onclick: async () => {
+      try {
+        const { status: next } = await api('/api/admin/llm/stop', { method: 'POST' });
+        S.llm.status = next; toast('LLM arrêté', 'ok'); render();
+      } catch (e) { toast(e.message, 'err'); }
+    },
+  }, icon('x'), 'Arrêter');
+  return h('div', { class: `card stack llm-profile ${current ? 'current' : ''}` },
+    h('div', { class: 'row' },
+      h('div', { class: 'grow' }, h('b', {}, p.name), h('div', { class: 'small muted' }, p.usage)),
+      h('span', { class: `tag ${p.hardware === 'cpu' ? 'ok' : 'me'}` }, p.hardware === 'cpu' ? 'CPU' : 'GPU'),
+     current ? h('span', { class: `tag ${status.state === 'error' ? 'bad' : status.state === 'ready' ? 'ok' : 'j'}` }, llmStateLabel(status.state)) : null),
+    h('div', { class: 'llm-facts' },
+      h('span', {}, p.speed), h('span', {}, `${Math.round(p.ctx / 1024)} K de contexte`),
+      p.vramGB ? h('span', {}, `≈ ${String(p.vramGB).replace('.', ',')} Go VRAM`) : h('span', {}, p.hardware === 'cpu' ? 'sans GPU' : 'VRAM non publiée')),
+    !p.available ? h('div', { class: 'small', style: { color: 'var(--bad)' } }, p.reason) : null,
+    S.user.role === 'admin' ? h('div', { class: 'row' }, currentBusy ? stop : start) : null,
+    h('details', { class: 'adv' }, h('summary', {}, 'Réglages avancés'),
+      h('div', { class: 'llm-advanced stack' },
+        h('label', { class: 'f' }, h('span', {}, `Contexte (${limits.ctxMin} à ${limits.ctxMax})`), ctx),
+        h('label', { class: 'f' }, h('span', {}, 'Format KV'), kv),
+        h('label', { class: 'f' }, h('span', {}, `MTP (0 à ${limits.mtpMax})`), mtp),
+        h('label', { class: 'f' }, h('span', {}, `Threads (1 à ${limits.threadsMax})`), threads),
+        h('label', { class: 'f' }, h('span', {}, `Parallèle (1 à ${limits.parallelMax})`), parallel),
+        h('label', { class: 'f' }, h('span', {}, 'Port local'), port))));
+}
+
+function viewText() {
+  const status = S.llm.status || { state: 'stopped', logs: [], priority: 'generations' };
+  const ready = status.state === 'ready';
+  const gpuBlocked = status.hardware === 'gpu' && ['loading', 'ready'].includes(status.state)
+    && status.priority === 'llm' && S.queue.jobs.length > 0;
+  const priorityControl = S.user.role === 'admin' ? h('div', { class: 'stack' },
+    h('div', { class: 'sect' }, 'Priorité du GPU'),
+    h('div', { class: 'chips' }, [['generations', 'Générations d’abord'], ['llm', 'LLM d’abord']].map(([value, label]) => h('button', {
+      type: 'button', class: `chip ${status.priority === value ? 'on' : ''}`, 'aria-pressed': String(status.priority === value),
+      onclick: async () => {
+        try { const r = await api('/api/admin/llm/priority', { method: 'PUT', body: { priority: value } }); S.llm.status = r.status; render(); }
+        catch (e) { toast(e.message, 'err'); }
+      },
+    }, label))),
+    h('div', { class: 'small muted' }, status.priority === 'generations'
+      ? 'Un rendu qui arrive arrête le LLM GPU, passe, puis relance automatiquement le même profil quand la file est vide.'
+      : 'Les générations restent en file tant que le LLM GPU tourne.')) : null;
+  const messages = h('div', { class: 'chat-messages', id: 'llm-chat-messages' });
+  renderChatMessages(messages);
+  const input = h('textarea', { class: 'in', rows: 3, placeholder: 'Message au modèle local…', 'aria-label': 'Message au modèle local', disabled: !ready });
+  const send = h('button', { type: 'button', class: 'btn primary', disabled: !ready || S.llm.sending }, icon('sparkles'), S.llm.sending ? 'Réponse…' : 'Envoyer');
+  const tempValue = h('span', { class: 'small dim' }, '0,7');
+  const temperature = h('input', { type: 'range', min: 0, max: 2, step: 0.1, value: 0.7, oninput: (e) => { tempValue.textContent = Number(e.target.value).toFixed(1).replace('.', ','); } });
+  const thinking = h('input', { type: 'checkbox' });
+  send.addEventListener('click', () => sendLlmChat({ input, sendBtn: send, container: messages, temperature, thinking }));
+  input.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send.click(); });
+  scheduleLlmPoll();
+  return h('div', { class: 'enter' },
+    topbar('Texte', jokerPill()),
+    S.queue.state !== 'online' ? stateBanner() : null,
+    gpuBlocked ? h('div', { class: 'state-banner', role: 'status' },
+      h('span', { class: 'dot paused' }),
+      h('div', { class: 'grow' }, h('b', {}, 'GPU occupé par le LLM'), h('div', { class: 'small muted' }, 'Les générations restent en file tant que ce profil GPU tourne.'))) : null,
+    h('div', { class: 'card stack llm-status-card' },
+      h('div', { class: 'row' },
+        h('div', { class: 'grow' }, h('b', {}, 'Serveur LLM local'),
+          h('div', { class: 'small muted' }, status.state === 'stopped' && status.profileId ? `Dernier profil : ${status.profileName}` : (status.profileName || status.profileId || 'Aucun profil lancé'))),
+        h('span', { class: `tag ${status.state === 'ready' ? 'ok' : status.state === 'error' ? 'bad' : status.state === 'loading' ? 'j' : ''}` }, llmStateLabel(status.state))),
+      h('div', { class: 'small muted' }, h('span', {}, 'API locale : '), h('code', {}, status.apiUrl || 'http://127.0.0.1:8080/v1')),
+      status.error ? h('div', { class: 'small', style: { color: 'var(--bad)' } }, status.error) : null,
+      ...(status.warnings || []).map((w) => h('div', { class: 'est-warn' }, w)),
+      h('pre', { class: 'llm-logs', 'aria-label': 'Dernières lignes du journal LLM' }, (status.logs || []).slice(-14).join('\n') || 'Aucune ligne de journal.')),
+    priorityControl,
+    h('div', { class: 'sect' }, 'Profils disponibles'),
+    h('div', { class: 'stack' }, S.llm.profiles.map((p) => llmProfileCard(p, status))),
+    h('div', { class: 'sect' }, 'Bac à sable de chat'),
+    h('div', { class: 'card stack' },
+      messages,
+      input,
+      h('div', { class: 'chat-controls' },
+        h('label', { class: 'chat-temp' }, h('span', { class: 'small muted' }, 'Température ', tempValue), temperature),
+        h('label', { class: 'switch small' }, thinking, h('span', {}, 'Réflexion (plus lente)'))),
+      h('div', { class: 'row' }, send,
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => { if (S.llm.sending) return; S.llm.chat = []; render(); } }, icon('trash'), 'Effacer')),
+      !ready ? h('div', { class: 'small dim' }, S.user.role === 'admin' ? 'Démarre un profil prêt pour discuter.' : 'Un administrateur doit démarrer un profil.') : null));
 }
 
 // ---------- admin ----------
@@ -1024,7 +1410,7 @@ function viewMe() {
       h('button', { type: 'button', class: 'btn', onclick: openAide }, icon('info'), 'Aide et guide de démarrage')),
     h('div', { class: 'sect' }, 'Profils enregistrés'),
     h('div', { class: 'card stack' }, S.profiles.length ? S.profiles.map((p) => h('div', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, p.name), h('div', { class: 'small muted' }, S.apps.find((a) => a.id === p.app_id)?.name || p.app_id)),
-      h('button', { type: 'button', class: 'btn sm danger', 'aria-label': `Supprimer le profil ${p.name}`, title: 'Supprimer', onclick: async () => { await api(`/api/profiles/${p.id}`, { method: 'DELETE' }); S.profiles = S.profiles.filter((x) => x.id !== p.id); render(); } }, icon('trash')))) : h('div', { class: 'muted small' }, 'Aucun profil. Enregistre tes réglages depuis l’écran Créer.')),
+      h('button', { type: 'button', class: 'btn sm danger', 'aria-label': `Supprimer le profil ${p.name}`, title: 'Supprimer', onclick: async () => { await api(`/api/profiles/${p.id}`, { method: 'DELETE' }); S.profiles = S.profiles.filter((x) => x.id !== p.id); render(); } }, icon('trash')))) : h('div', { class: 'muted small' }, 'Aucun profil. Enregistre tes réglages depuis Image ou Vidéo.')),
     h('div', { class: 'sect' }, 'Sécurité'),
     h('form', { class: 'card stack', onsubmit: async (e) => { e.preventDefault(); try { await api('/api/me/password', { method: 'POST', body: { current: cur.value, next: nx.value } }); cur.value = nx.value = ''; toast('Mot de passe changé', 'ok'); } catch (err) { toast(err.message, 'err'); } } },
       cur, nx, h('button', { class: 'btn' }, 'Changer le mot de passe')),
