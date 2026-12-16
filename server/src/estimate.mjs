@@ -408,8 +408,11 @@ function historicalSlowdownFactor(app, metrics, cfg) {
 
 function calibrationGroups() {
   if (historyCache.groups && Date.now() - historyCache.at < 60e3) return historyCache.groups;
-  const rows = db.prepare(`SELECT app_id, params, started_at, finished_at FROM jobs
-    WHERE status = 'done' AND started_at IS NOT NULL AND finished_at IS NOT NULL
+  const rows = db.prepare(`SELECT app_id, params, started_at, finished_at FROM (
+      SELECT app_id, params, started_at, finished_at FROM jobs
+        WHERE status = 'done' AND started_at IS NOT NULL AND finished_at IS NOT NULL
+      UNION ALL
+      SELECT app_id, params, started_at, finished_at FROM job_timings)
     ORDER BY started_at DESC LIMIT 600`).all().reverse();
 
   // Single pass to parse params and collect all referenced upload IDs -> 1 batch SQL query instead of N+1.

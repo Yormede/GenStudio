@@ -78,6 +78,14 @@ CREATE TABLE IF NOT EXISTS audit (
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- Durées des rendus terminés, conservées après suppression de la galerie (calibrage des estimations).
+CREATE TABLE IF NOT EXISTS job_timings (
+  id INTEGER PRIMARY KEY,
+  app_id TEXT NOT NULL,
+  params TEXT NOT NULL,
+  started_at INTEGER NOT NULL,
+  finished_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS uploads (
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
