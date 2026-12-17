@@ -1,0 +1,262 @@
+{
+ "name": "Ideogram 4.6",
+ "category": "image",
+ "kind": "image",
+ "icon": "type",
+ "order": 12,
+ "description": "Ideogram 4.6 Dev (9,3 B) : très fort sur le texte dans l’image (affiches, couvertures, logos) ; ~2 MP en 12 étapes.",
+ "estSeconds": 60,
+ "license": "Ideogram 4.6 Non-Commercial Model Agreement (poids redistribués par AcademiaSD, non officiel)",
+ "inputs": [
+  {
+   "key": "prompt",
+   "type": "textarea",
+   "label": "Prompt",
+   "required": true,
+   "bind": [
+    [
+     "9",
+     "text"
+    ]
+   ],
+   "help": "Décris précisément l’image en anglais de préférence. Mets entre guillemets le texte à écrire dans l’image et dis où il se place ; donne des codes couleur (#D6402C). Le prompt est envoyé tel quel (pas de réécriture « magic prompt »)."
+  },
+  {
+   "key": "format",
+   "type": "select",
+   "label": "Format",
+   "default": "2:3",
+   "ui": "chips",
+   "bind": [],
+   "help": "Environ 2 mégapixels dans chaque format.",
+   "options": [
+    {
+     "value": "2:3",
+     "label": "2:3 portrait",
+     "set": [
+      [
+       "15",
+       "width",
+       1152
+      ],
+      [
+       "15",
+       "height",
+       1728
+      ],
+      [
+       "17",
+       "width",
+       1152
+      ],
+      [
+       "17",
+       "height",
+       1728
+      ]
+     ]
+    },
+    {
+     "value": "1:1",
+     "label": "1:1 carré",
+     "set": [
+      [
+       "15",
+       "width",
+       1408
+      ],
+      [
+       "15",
+       "height",
+       1408
+      ],
+      [
+       "17",
+       "width",
+       1408
+      ],
+      [
+       "17",
+       "height",
+       1408
+      ]
+     ]
+    },
+    {
+     "value": "3:2",
+     "label": "3:2 paysage",
+     "set": [
+      [
+       "15",
+       "width",
+       1728
+      ],
+      [
+       "15",
+       "height",
+       1152
+      ],
+      [
+       "17",
+       "width",
+       1728
+      ],
+      [
+       "17",
+       "height",
+       1152
+      ]
+     ]
+    },
+    {
+     "value": "4:5",
+     "label": "4:5 portrait",
+     "set": [
+      [
+       "15",
+       "width",
+       1280
+      ],
+      [
+       "15",
+       "height",
+       1600
+      ],
+      [
+       "17",
+       "width",
+       1280
+      ],
+      [
+       "17",
+       "height",
+       1600
+      ]
+     ]
+    },
+    {
+     "value": "9:16",
+     "label": "9:16 vertical",
+     "set": [
+      [
+       "15",
+       "width",
+       1088
+      ],
+      [
+       "15",
+       "height",
+       1920
+      ],
+      [
+       "17",
+       "width",
+       1088
+      ],
+      [
+       "17",
+       "height",
+       1920
+      ]
+     ]
+    },
+    {
+     "value": "16:9",
+     "label": "16:9 large",
+     "set": [
+      [
+       "15",
+       "width",
+       1920
+      ],
+      [
+       "15",
+       "height",
+       1088
+      ],
+      [
+       "17",
+       "width",
+       1920
+      ],
+      [
+       "17",
+       "height",
+       1088
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "key": "steps",
+   "type": "number",
+   "label": "Étapes",
+   "default": 12,
+   "min": 4,
+   "max": 30,
+   "integer": true,
+   "advanced": true,
+   "bind": [
+    [
+     "15",
+     "steps"
+    ]
+   ],
+   "help": "12 = réglage officiel Ideogram 4.6. Plus = plus lent, rarement mieux."
+  },
+  {
+   "key": "seed",
+   "type": "seed",
+   "label": "Seed",
+   "default": -1,
+   "advanced": true,
+   "bind": [
+    [
+     "11",
+     "noise_seed"
+    ]
+   ],
+   "help": "Vide = aléatoire ; une valeur fixe reproduit le même rendu."
+  }
+ ],
+ "source": "Comfy-Org workflow_templates image_ideogram_4_6_text_to_image (sans magic prompt)",
+ "task": "create-text",
+ "taskLabel": "Créer depuis un texte",
+ "modelLabel": "Ideogram 4.6",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "Ideogram 4.6",
+   "simple": [
+    "prompt",
+    "format"
+   ],
+   "formats": [
+    {
+     "input": "format",
+     "values": [
+      "2:3",
+      "1:1",
+      "3:2",
+      "4:5",
+      "9:16",
+      "16:9"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "12 étapes officielles."
+   }
+  }
+ },
+ "id": "image-ideogram",
+ "workflow": "workflow.api.json"
+}

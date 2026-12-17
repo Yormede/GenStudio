@@ -14,7 +14,7 @@ import {
   destroySession, userFromToken, publicUser, loginAllowed, noteLoginFailure, clearLoginFailures,
   randomToken, createRateLimiter,
 } from './auth.mjs';
-import { listApps, getApp, validateParams, loadApps, getAppIdsByEngine, checkAppAvailability, MEDIA_TYPES } from './apps.mjs';
+import { listApps, getApp, validateParams, loadApps, getAppIdsByEngine, checkAppAvailability, isAdminOnlySelection, adminOnlyModelFiles, MEDIA_TYPES } from './apps.mjs';
 import { bus, gpu, comfyAlive } from './comfy.mjs';
 import { getState, setState, queueSnapshot, emitQueue, interruptActive, activeJob, isWorkerBusy } from './queue.mjs';
 import { estimateJob } from './estimate.mjs';
@@ -237,7 +237,7 @@ export function buildApp() {
   });
 
   // ---- Catalogue & status ---------------------------------------------------------
-  app.get('/api/apps', auth, (c) => c.json({ apps: listApps() }));
+  app.get('/api/apps', auth, (c) => c.json({ apps: listApps({ isAdmin: c.get('user')?.role === 'admin' }) }));
   app.get('/api/status', auth, async (c) => {
     const [comfy, tela] = await Promise.all([comfyAlive(), telaAlive()]);
     const ref = activeJob();
@@ -266,6 +266,20 @@ export function buildApp() {
         };
       }
     }
+    const u = c.get('user');
+    if (u.role !== 'admin') {
+      const hidden = adminOnlyModelFiles();
+      const keep = (v) => v == null || !hidden.has(String(v).toLowerCase());
+      const loras = (loaded.loras || []).filter(keep);
+      loaded = {
+        ...loaded,
+        model: keep(loaded.model) ? loaded.model : null,
+        lora: loras[0] || null,
+        loras,
+        textEncoder: keep(loaded.textEncoder) ? loaded.textEncoder : null,
+        vae: keep(loaded.vae) ? loaded.vae : null,
+      };
+    }
     return c.json({
       state: getState(), engine, comfy, tela, loaded, gpu,
       llm: llmStatus(),
@@ -289,11 +303,16 @@ export function buildApp() {
     return proxyLlmChat(body);
   });
   app.post('/api/estimate', auth, async (c) => {
+    const u = c.get('user');
     const { appId, params, uploads } = await readJsonObj(c);
     // The client may send upload metadata, but the server re-resolves every id
     // against the authenticated owner's rows before estimating.
     void uploads;
-    return c.json(await estimateJob({ appId, params: (params && typeof params === 'object' && !Array.isArray(params)) ? params : {}, userId: c.get('user').id }));
+    const input = (params && typeof params === 'object' && !Array.isArray(params)) ? params : {};
+    const a = getApp(appId);
+    if (!a) throw err(404, 'Mode inconnu');
+    if (u.role !== 'admin' && isAdminOnlySelection(a, input)) throw err(403, 'Réservé à l’administrateur');
+    return c.json(await estimateJob({ appId, params: input, userId: u.id }));
   });
 
   // ---- Uploads ----------------------------------------------------------------------
@@ -352,7 +371,7 @@ export function buildApp() {
     if (u.role !== 'admin' && !jobCreateLimit.consume(String(u.id))) throw err(429, 'Trop de générations soumises, attends quelques minutes');
     const { appId, params, useJoker } = await readJsonObj(c);
     const a = getApp(appId); if (!a) throw err(404, 'Mode inconnu');
-    const clean = validateParams(a, params || {});
+    const clean = validateParams(a, params || {}, { isAdmin: u.role === 'admin' });
     const avail = checkAppAvailability(a, clean);
     if (!avail.ok) throw err(409, avail.reason);
     verifyUserUploads(a, clean, u.id);
@@ -487,7 +506,8 @@ export function buildApp() {
       if (job.status !== 'queued') throw err(409, 'Modifiable seulement en attente');
       const a = getApp(job.app_id);
       if (!a) throw err(404, 'Mode inconnu');
-      const clean = validateParams(a, body.params);
+      const ownerRole = db.prepare('SELECT role FROM users WHERE id = ?').get(job.user_id)?.role;
+      const clean = validateParams(a, body.params, { isAdmin: ownerRole === 'admin' });
       const avail = checkAppAvailability(a, clean);
       if (!avail.ok) throw err(409, avail.reason);
       verifyUserUploads(a, clean, job.user_id);
@@ -537,8 +557,9 @@ export function buildApp() {
     const params = JSON.parse(job.params);
     const a = getApp(job.app_id);
     if (!a) throw err(404, 'Mode inconnu');
+    const ownerRole = db.prepare('SELECT role FROM users WHERE id = ?').get(job.user_id)?.role;
     for (const inp of a.manifest.inputs || []) if (inp.type === 'seed' && c.req.query('newSeed') === '1') params[inp.key] = -1;
-    const clean = validateParams(a, params);
+    const clean = validateParams(a, params, { isAdmin: ownerRole === 'admin' });
     const avail = checkAppAvailability(a, clean);
     if (!avail.ok) throw err(409, avail.reason);
     verifyUserUploads(a, clean, job.user_id);
@@ -617,7 +638,7 @@ export function buildApp() {
     const { name, appId, params } = await readJsonObj(c);
     if (typeof name !== 'string' || !name.trim() || name.length > 60) throw err(400, 'Nom invalide');
     const a = getApp(appId); if (!a) throw err(404, 'Mode inconnu');
-    const clean = validateParams(a, (params && typeof params === 'object' && !Array.isArray(params)) ? { ...params } : {});
+    const clean = validateParams(a, (params && typeof params === 'object' && !Array.isArray(params)) ? { ...params } : {}, { isAdmin: u.role === 'admin' });
     for (const inp of a.manifest.inputs) if (MEDIA_TYPES.has(inp.type)) delete clean[inp.key];
     const count = db.prepare('SELECT COUNT(*) n FROM profiles WHERE user_id = ?').get(u.id).n;
     if (count >= MAX_PROFILES_PER_USER) throw err(429, `Maximum ${MAX_PROFILES_PER_USER} profils par compte`);
@@ -779,7 +800,7 @@ export function buildApp() {
     audit(c.get('user').id, 'llm.priority', value, null, ip(c));
     return c.json({ priority: value, status: llmStatus() });
   });
-  A.post('/apps/reload', (c) => { loadApps(); return c.json({ apps: listApps().length }); });
+  A.post('/apps/reload', (c) => { loadApps(); return c.json({ apps: listApps({ isAdmin: true }).length }); });
   app.route('/api/admin', A);
   app.all('/api/*', (c) => c.json({ error: 'Introuvable' }, 404));
 

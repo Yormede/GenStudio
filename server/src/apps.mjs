@@ -115,7 +115,7 @@ export function checkAppAvailability(app, cleanParams) {
   return { ok: true };
 }
 
-export function listApps() {
+export function listApps({ isAdmin = false } = {}) {
   freshScan();
   return [...APPS.values()].filter((a) => !a.manifest.hidden).map((a) => ({ a, m: a.manifest })).map(({ a, m }) => ({
     id: m.id, name: m.name, category: m.category, kind: m.kind, engine: m.engine || 'comfy', icon: m.icon, description: m.description,
@@ -124,7 +124,7 @@ export function listApps() {
     legacyLists: m.legacyLists || null,
     missing: missingFor(a),
     inputs: (m.inputs || []).map(({ bind, setTrue, setFalse, pruneTrue, pruneFalse, ...rest }) => ({
-      ...rest, options: rest.options?.map(({ set, ...o }) => {
+      ...rest, options: rest.options?.filter((o) => isAdmin || !o.adminOnly).map(({ set, adminOnly, ...o }) => {
         const miss = (set || []).filter(([, f, v]) => MODEL_KEYS.includes(f) && isModelFile(v) && !catalog.has(v)).map(([, , v]) => v);
         return miss.length ? { ...o, disabled: true, missing: miss } : o;
       }),
@@ -132,8 +132,36 @@ export function listApps() {
   })).sort((a, b) => a.order - b.order);
 }
 
+/** True when the parameters select an option marked adminOnly in the manifest. */
+export function isAdminOnlySelection(app, params) {
+  const source = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
+  for (const inp of app.manifest.inputs || []) {
+    if (inp.type !== 'select') continue;
+    let v = source[inp.key];
+    if (v === undefined || v === null || v === '') v = inp.default;
+    if (inp.options?.find((o) => o.value === v)?.adminOnly) return true;
+  }
+  return false;
+}
+
+/** Model files referenced only by adminOnly options, for redacting non-admin runtime status. */
+export function adminOnlyModelFiles() {
+  const out = new Set();
+  for (const { manifest } of APPS.values()) {
+    for (const inp of manifest.inputs || []) {
+      for (const o of inp.options || []) {
+        if (!o.adminOnly) continue;
+        for (const [, field, value] of o.set || []) {
+          if (MODEL_KEYS.includes(field) && isModelFile(value)) out.add(String(value).toLowerCase());
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** Validate & normalise user params against the manifest. Throws {status:400}. */
-export function validateParams(app, params) {
+export function validateParams(app, params, { isAdmin = false } = {}) {
   const out = {};
   const bad = (msg) => { throw Object.assign(new Error(msg), { status: 400 }); };
   const source = params && typeof params === 'object' && !Array.isArray(params) ? { ...params } : {};
@@ -152,10 +180,12 @@ export function validateParams(app, params) {
         if (v.length > (inp.maxLength || 4000)) bad(`${inp.label} : trop long`);
         if (inp.required && !v.trim()) bad(`${inp.label} est obligatoire`);
         break;
-      case 'select':
+      case 'select': {
         if (inp.legacyValues && inp.legacyValues[String(v)] !== undefined) v = inp.legacyValues[String(v)];
-        if (!inp.options.some((o) => o.value === v)) bad(`${inp.label} : valeur invalide`);
+        const opt = inp.options.find((o) => o.value === v);
+        if (!opt || (opt.adminOnly && !isAdmin)) bad(`${inp.label} : valeur invalide`);
         break;
+      }
       case 'number': {
         v = Number(v);
         if (!Number.isFinite(v)) bad(`${inp.label} : nombre attendu`);

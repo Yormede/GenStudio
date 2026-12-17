@@ -29,3 +29,9 @@
 2. Conserver les notices et licences des packs de nœuds installés avec les modèles utilisés.
 3. Ne pas supposer qu'une licence de code (par exemple MIT ou Apache-2.0) s'applique aux poids ou aux sorties générées.
 4. Pour une utilisation commerciale, vérifier particulièrement les licences MiniMax H3, Qwen-Image, tela, Temporal Upscaler, Pika H3 Flex, RelayVSR et LTX-2.5.
+
+
+## Ajouts du 18/12/2026
+
+- **Ideogram 4.6 Dev** (apps `image-ideogram`, `image-ideogram-edit`) : poids sous *Ideogram 4.6 Non-Commercial Model Agreement* (usage non commercial ou organisation < 1 M$ de CA annuel ; pas de revente d'accès). Fichier int8 redistribué par AcademiaSD (non officiel, NOTICE conservée) ; la version officielle se récupère avec `tools\get_ideogram.ps1` après acceptation de la licence sur Hugging Face. Le module « magic prompt » officiel n'est pas inclus : le prompt est envoyé tel quel.
+- **NVIDIA RTX Video Super Resolution** (apps `upscale-image-rtx`, `upscale-video-rtx`) : nœuds Comfy-Org (Nvidia_RTX_Nodes_ComfyUI) et SDK `nvidia-vfx` de NVIDIA ; fonctionne uniquement sur GPU NVIDIA RTX.

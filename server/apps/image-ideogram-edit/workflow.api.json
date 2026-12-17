@@ -1,0 +1,185 @@
+{
+ "1": {
+  "inputs": {
+   "unet_name": "ideogram_4.6_int8_academiasd.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader"
+ },
+ "2": {
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "ideogram4",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader"
+ },
+ "3": {
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "class_type": "VAELoader"
+ },
+ "9": {
+  "inputs": {
+   "text": "",
+   "clip": [
+    "2",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode"
+ },
+ "10": {
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "class_type": "KSamplerSelect"
+ },
+ "11": {
+  "inputs": {
+   "noise_seed": 42
+  },
+  "class_type": "RandomNoise"
+ },
+ "12": {
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "conditioning": [
+    "59",
+    0
+   ]
+  },
+  "class_type": "BasicGuider"
+ },
+ "13": {
+  "inputs": {
+   "noise": [
+    "11",
+    0
+   ],
+   "guider": [
+    "12",
+    0
+   ],
+   "sampler": [
+    "10",
+    0
+   ],
+   "sigmas": [
+    "15",
+    0
+   ],
+   "latent_image": [
+    "59",
+    2
+   ]
+  },
+  "class_type": "SamplerCustomAdvanced"
+ },
+ "14": {
+  "inputs": {
+   "samples": [
+    "13",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  },
+  "class_type": "VAEDecode"
+ },
+ "15": {
+  "inputs": {
+   "steps": 12,
+   "width": [
+    "60",
+    0
+   ],
+   "height": [
+    "60",
+    1
+   ],
+   "mu": 1.25,
+   "std": 2.25,
+   "alpha": 0.25
+  },
+  "class_type": "Ideogram4Scheduler"
+ },
+ "18": {
+  "inputs": {
+   "filename_prefix": "genstudio/ideogram46_edit",
+   "images": [
+    "61",
+    0
+   ]
+  },
+  "class_type": "SaveImage"
+ },
+ "55": {
+  "inputs": {
+   "image": "input.png"
+  },
+  "class_type": "LoadImage"
+ },
+ "56": {
+  "inputs": {
+   "input": [
+    "55",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "class_type": "ResizeImageMaskNode"
+ },
+ "59": {
+  "inputs": {
+   "positive": [
+    "9",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "resolution": "keep resolution",
+   "images.image0": [
+    "56",
+    0
+   ]
+  },
+  "class_type": "ReferenceMultiLatent"
+ },
+ "60": {
+  "inputs": {
+   "image": [
+    "56",
+    0
+   ]
+  },
+  "class_type": "GetImageSize"
+ },
+ "61": {
+  "inputs": {
+   "image": [
+    "14",
+    0
+   ],
+   "reference": [
+    "55",
+    0
+   ],
+   "change_threshold": 15,
+   "blur": 8,
+   "feather": 60,
+   "shade_match": true
+  },
+  "class_type": "Ideogram46Snapback"
+ }
+}
