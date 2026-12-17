@@ -1,0 +1,81 @@
+{
+ "1": {
+  "inputs": {
+   "file": "input.mp4",
+   "video-preview": ""
+  },
+  "class_type": "LoadVideo",
+  "_meta": {
+   "title": "Vidéo"
+  }
+ },
+ "2": {
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ]
+  },
+  "class_type": "GetVideoComponents",
+  "_meta": {
+   "title": "Composants"
+  }
+ },
+ "3": {
+  "inputs": {
+   "images": [
+    "2",
+    0
+   ],
+   "resize_type": "scale by multiplier",
+   "resize_type.scale": 2,
+   "quality": "ULTRA",
+   "strength": 1,
+   "image_encoding": "8-bit RGB"
+  },
+  "class_type": "RTXVideoSuperResolution",
+  "_meta": {
+   "title": "RTX VSR"
+  }
+ },
+ "4": {
+  "inputs": {
+   "fps": [
+    "2",
+    2
+   ],
+   "bit_depth": "auto",
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none",
+   "images": [
+    "3",
+    0
+   ],
+   "audio": [
+    "2",
+    1
+   ]
+  },
+  "class_type": "CreateVideo",
+  "_meta": {
+   "title": "Créer vidéo"
+  }
+ },
+ "5": {
+  "inputs": {
+   "filename_prefix": "genstudio/rtx_vsr",
+   "format": "auto",
+   "format.codec": "auto",
+   "codec": "auto",
+   "video": [
+    "4",
+    0
+   ]
+  },
+  "class_type": "SaveVideo",
+  "_meta": {
+   "title": "Enregistrer"
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "1": {
+  "inputs": {
+   "image": "input.png"
+  },
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "Image"
+  }
+ },
+ "3": {
+  "inputs": {
+   "images": [
+    "1",
+    0
+   ],
+   "resize_type": "scale by multiplier",
+   "resize_type.scale": 2,
+   "quality": "ULTRA",
+   "strength": 1,
+   "image_encoding": "8-bit RGB"
+  },
+  "class_type": "RTXVideoSuperResolution",
+  "_meta": {
+   "title": "RTX VSR"
+  }
+ },
+ "5": {
+  "inputs": {
+   "filename_prefix": "genstudio/rtx_vsr",
+   "images": [
+    "3",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "Enregistrer"
+  }
+ }
+}

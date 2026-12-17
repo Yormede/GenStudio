@@ -1,0 +1,181 @@
+{
+ "name": "Upscale vidéo RTX (NVIDIA)",
+ "category": "video",
+ "kind": "video",
+ "icon": "zap",
+ "order": 43,
+ "description": "NVIDIA RTX Video Super Resolution : agrandissement ×1 à ×4 sans diffusion, très rapide, sur les Tensor Cores de la 3090.",
+ "estSeconds": 30,
+ "license": "NVIDIA (nœuds Comfy-Org, SDK nvidia-vfx)",
+ "timeoutMinutes": 30,
+ "inputs": [
+  {
+   "key": "video",
+   "type": "video",
+   "label": "Vidéo",
+   "required": true,
+   "bind": [
+    [
+     "1",
+     "file"
+    ]
+   ],
+   "help": "Vidéo à agrandir ; toute la vidéo est traitée, son audio est conservé."
+  },
+  {
+   "key": "scale",
+   "type": "select",
+   "label": "Facteur",
+   "default": "2",
+   "ui": "chips",
+   "bind": [],
+   "help": "Multiplie largeur et hauteur. Ignoré par les modes débruitage et défloutage.",
+   "options": [
+    {
+     "value": "1.5",
+     "label": "×1,5",
+     "set": [
+      [
+       "3",
+       "resize_type.scale",
+       1.5
+      ]
+     ]
+    },
+    {
+     "value": "2",
+     "label": "×2",
+     "set": [
+      [
+       "3",
+       "resize_type.scale",
+       2
+      ]
+     ]
+    },
+    {
+     "value": "3",
+     "label": "×3",
+     "set": [
+      [
+       "3",
+       "resize_type.scale",
+       3
+      ]
+     ]
+    },
+    {
+     "value": "4",
+     "label": "×4",
+     "set": [
+      [
+       "3",
+       "resize_type.scale",
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "key": "quality",
+   "type": "select",
+   "label": "Mode",
+   "default": "ULTRA",
+   "bind": [
+    [
+     "3",
+     "quality"
+    ]
+   ],
+   "help": "Modèle NVIDIA utilisé.",
+   "options": [
+    {
+     "value": "ULTRA",
+     "label": "Ultra",
+     "help": "Meilleure netteté, un peu plus lent."
+    },
+    {
+     "value": "HIGH",
+     "label": "Haute",
+     "help": "Bon compromis."
+    },
+    {
+     "value": "MEDIUM",
+     "label": "Moyenne",
+     "help": "Plus rapide."
+    },
+    {
+     "value": "HIGHBITRATE_ULTRA",
+     "label": "Source propre (Ultra)",
+     "help": "Pour une vidéo déjà nette et peu compressée : garde les détails sans les lisser."
+    },
+    {
+     "value": "DENOISE_ULTRA",
+     "label": "Débruitage seul",
+     "help": "Garde la définition, retire le bruit."
+    },
+    {
+     "value": "DEBLUR_ULTRA",
+     "label": "Défloutage seul",
+     "help": "Garde la définition, rend plus net."
+    }
+   ]
+  },
+  {
+   "key": "strength",
+   "type": "number",
+   "label": "Intensité",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "advanced": true,
+   "bind": [
+    [
+     "3",
+     "strength"
+    ]
+   ],
+   "help": "Force de l’effet (1 = plein effet)."
+  }
+ ],
+ "id": "upscale-video-rtx",
+ "workflow": "workflow.api.json",
+ "source": "Comfy-Org/Nvidia_RTX_Nodes_ComfyUI example_workflows",
+ "task": "upscale-video",
+ "taskLabel": "Agrandir une vidéo",
+ "modelLabel": "NVIDIA RTX VSR",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "NVIDIA RTX VSR",
+   "simple": [
+    "video",
+    "scale",
+    "quality"
+   ],
+   "formats": [
+    {
+     "input": "scale",
+     "values": [
+      "1.5",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Le mode se choisit dans « Mode »."
+   }
+  }
+ }
+}
