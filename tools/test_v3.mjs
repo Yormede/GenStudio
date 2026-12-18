@@ -16,9 +16,19 @@ const { gpuLlmStartVerdict, generationArbitration, shouldResumeLlm } = await imp
 
 loadApps();
 
-test('les 25 modes exposent tâche, catégorie et capacités du moteur', () => {
+test('tous les modes exposent tâche, catégorie et capacités du moteur', () => {
   const apps = listApps();
-  assert.equal(apps.length, 25);
+  const expectedIds = fs.readdirSync(path.resolve('server/apps'), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => {
+      try {
+        const manifest = JSON.parse(fs.readFileSync(path.resolve('server/apps', d.name, 'app.json'), 'utf8'));
+        return manifest.hidden ? null : (manifest.id || d.name);
+      } catch { return null; }
+    })
+    .filter(Boolean)
+    .sort();
+  assert.deepEqual(apps.map((a) => a.id).sort(), expectedIds);
   for (const app of apps) {
     assert.ok(['image', 'video', 'text'].includes(app.category), `${app.id}: catégorie`);
     assert.ok(app.task && app.taskLabel && app.modelLabel, `${app.id}: tâche/modèle`);
