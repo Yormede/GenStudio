@@ -18,6 +18,7 @@ import { listApps, getApp, validateParams, loadApps, getAppIdsByEngine, checkApp
 import { bus, gpu, comfyAlive } from './comfy.mjs';
 import { getState, setState, queueSnapshot, emitQueue, interruptActive, activeJob, isWorkerBusy } from './queue.mjs';
 import { estimateJob } from './estimate.mjs';
+import { tunnelStatus } from './tunnel.mjs';
 import { telaAlive, telaRuntime } from './tela.mjs';
 import { getComfyRuntime } from './runtime.mjs';
 import {
@@ -817,7 +818,7 @@ export function buildApp() {
     if (!ok) throw err(403, 'interdit');
     await next();
   });
-  app.get('/local/state', async (c) => c.json({ state: getState(), comfy: await comfyAlive(), queue: queueCount(), gpu, llm: llmStatus().state }));
+  app.get('/local/state', async (c) => c.json({ state: getState(), comfy: await comfyAlive(), queue: queueCount(), gpu, llm: llmStatus().state, tunnel: tunnelStatus() }));
   app.post('/local/state/:state', async (c) => c.json({ state: await setState(c.req.param('state'), null) }));
   app.all('/local/*', (c) => c.json({ error: 'Introuvable' }, 404));
 

@@ -26,6 +26,7 @@ switch ($cmd) {
     try { Invoke-RestMethod -Method Post "$base/local/state/offline" -Headers $h -TimeoutSec 30 | Out-Null } catch {}
     Stop-ScheduledTask -TaskName 'GenStudio-Server' -ErrorAction SilentlyContinue
     Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'GenStudio\\server|src\\index\.mjs' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" | Where-Object { $_.CommandLine -like '*GenStudio\secrets\cloudflared.token*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Write-Host 'Serveur GenStudio arrete.'; return
   }
 }

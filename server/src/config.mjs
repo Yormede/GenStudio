@@ -22,6 +22,12 @@ const defaults = {
     extraArgs: ['--disable-auto-launch', '--preview-method', 'none'],
     autostart: true,
   },
+  tunnel: {
+    enabled: true,               // connecteur Cloudflare lancé et surveillé par le serveur
+    exe: 'C:\\Users\\Ahmi\\Apps\\cloudflared\\cloudflared.exe',
+    tokenFile: path.join(ROOT, 'secrets', 'cloudflared.token'),
+    hostname: 'genstudio.yormede.fr',
+  },
   modelsDir: 'C:\\Users\\Ahmi\\AppData\\Local\\Comfy-Desktop\\ComfyUI-Shared\\models',
   maxUploadMB: 40,
   defaultMonthlyJokers: 5,

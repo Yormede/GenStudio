@@ -4,6 +4,7 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { config, DIRS, ROOT } from './config.mjs';
+import { startTunnel } from './tunnel.mjs';
 
 process.on('unhandledRejection', (err) => {
   console.error('[unhandledRejection]', err?.stack || err);
@@ -53,3 +54,6 @@ if (config.comfy.autostart && getState() === 'online' && !hasQueuedTelaJob()) {
 
 serve({ fetch: app.fetch, hostname: config.host, port: config.port }, (i) =>
   console.log(`[genstudio] http://${config.host}:${i.port}  (racine ${ROOT})`));
+
+// Lien public genstudio.yormede.fr : connecteur Cloudflare géré par le serveur.
+startTunnel();
