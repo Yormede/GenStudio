@@ -1,0 +1,52 @@
+{
+ "name": "Upscale vidéo Real-ESRGAN ×2",
+ "category": "video",
+ "kind": "video",
+ "icon": "sparkles",
+ "order": 44,
+ "description": "Real-ESRGAN x2plus (réseau GAN) : agrandit ×2 en recréant de la texture (peau, matières). Même fichier que celui de la VM Google Cloud PGB.",
+ "estSeconds": 60,
+ "license": "BSD-3-Clause (Real-ESRGAN)",
+ "timeoutMinutes": 60,
+ "inputs": [
+  {
+   "key": "video",
+   "type": "video",
+   "label": "Vidéo",
+   "required": true,
+   "bind": [
+    [
+     "1",
+     "file"
+    ]
+   ],
+   "help": "Toute la vidéo est traitée image par image, le son est gardé."
+  }
+ ],
+ "id": "upscale-video-esrgan",
+ "workflow": "workflow.api.json",
+ "source": "Real-ESRGAN x2plus (xinntao), nœuds natifs ComfyUI",
+ "task": "upscale-video",
+ "taskLabel": "Agrandir une vidéo",
+ "modelLabel": "Real-ESRGAN ×2",
+ "capabilities": {
+  "comfy": {
+   "engine": "comfy",
+   "model": "Real-ESRGAN ×2",
+   "simple": [
+    "video"
+   ],
+   "formats": [],
+   "references": {
+    "images": [],
+    "videos": [],
+    "audios": []
+   },
+   "quality": {
+    "input": null,
+    "presets": {},
+    "note": "Facteur fixe ×2."
+   }
+  }
+ }
+}
