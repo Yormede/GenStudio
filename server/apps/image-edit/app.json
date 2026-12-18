@@ -132,6 +132,30 @@
     ]
    ],
    "help": "Vide = aléatoire ; une valeur fixe reproduit ou compare un rendu sans changer son coût."
+  },
+  {
+   "key": "model",
+   "type": "select",
+   "label": "Version du modèle",
+   "default": "qwen",
+   "ui": "chips",
+   "advanced": true,
+   "options": [
+    {
+     "value": "qwen",
+     "label": "Qwen-Image 2.1",
+     "set": [
+      [
+       "459:451",
+       "unet_name",
+       "qwen_image_2.1_int8_convrot.safetensors"
+      ]
+     ],
+     "help": "Modèle Qwen-Image 2.1 complet."
+    }
+   ],
+   "bind": [],
+   "help": "Version du modèle de base."
   }
  ],
  "id": "image-edit",
