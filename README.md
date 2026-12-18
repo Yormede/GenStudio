@@ -21,16 +21,16 @@ GenStudio est une file d'attente multi-utilisateurs de génération IA : images,
 - File d'attente partagée : un seul rendu GPU à la fois, priorité par joker, annulation, modification d'un prompt en attente et remboursement du joker si l'annulation intervient avant le démarrage.
 - Navigation par intention : **Image**, **Vidéo** et **Texte**, puis choix de la tâche, du modèle et du moteur. La vue simple garde les réglages essentiels ; « Réglages avancés » conserve tous les paramètres existants.
 - Capacités déclarées par modèle et moteur : formats, références, qualité possible et durée réelle. Les modes MiniMax H3 exposent un curseur jusqu'à 15 s (362 images après alignement `17k + 5`), contrôlé côté interface et serveur.
-- 21 modes intégrés, répartis entre ComfyUI et tela. GenStudio pilote une instance ComfyUI dédiée sur le port `8190`, séparée de Comfy Desktop (`8188`), et le moteur tela sur `18765`.
+- 25 modes intégrés, répartis entre ComfyUI et tela. GenStudio pilote une instance ComfyUI dédiée sur le port `8190`, séparée de Comfy Desktop (`8188`), et le moteur tela sur `18765`.
 - Lanceur de LLM local dans **Texte** : six profils Qwen4/Bonsai versionnés, lancement et arrêt par l'administrateur, chat authentifié en streaming, priorité envers les générations ou le LLM, reprise automatique du profil GPU après la file.
-- Modes image et édition avec Qwen-Image 2.1 ; vidéo MiniMax H3 avec texte, image, références, extension, modification et doublage ; modes tela FL2VA et Ref2VA ; vidéo 1080p DWD UltraFrame ; LTX-2.5 ; objet 3D TRELLIS.2 ou Pixal3D ; upscale SeedVR2 et RelayVSR.
+- Modes image et édition avec Qwen-Image 2.1 et Ideogram 4.6 ; vidéo MiniMax H3 avec texte, image, références, extension, modification et doublage ; modes tela FL2VA et Ref2VA ; vidéo 1080p DWD UltraFrame ; LTX-2.5 ; objet 3D TRELLIS.2 ou Pixal3D ; upscale SeedVR2, RelayVSR et NVIDIA RTX Video Super Resolution.
 - Estimation avant rendu : durée, VRAM, RAM disponible, blocs tela diffusés depuis la RAM, ralentissement estimé et alertes mémoire, à partir de l'historique des rendus réussis et de la taille réelle des modèles installés.
 - PWA vanilla JavaScript : formulaire adaptatif, galerie avec recherche et filtres, profils de réglages, favoris, variante avec nouveau seed, réutilisation d'un rendu comme entrée, notification SSE et aide intégrée.
 - Administration : comptes, rôles, mots de passe temporaires, jokers, journal d'audit, état du serveur et pilotage du mode jeu.
 - Sécurité : sessions en cookie `HttpOnly`/`SameSite=Strict`, CSRF, limitation des tentatives, uploads vérifiés par signature, isolement des fichiers par propriétaire et route locale `/local/*` refusée derrière un proxy ou un tunnel.
 - Rendu tela : les médias sont envoyés en data URI par lecture streamée, sans charger tout le fichier en RAM ; ComfyUI et tela ne partagent jamais le GPU simultanément.
 
-## Les 21 modes
+## Les 25 modes
 
 | Catégorie | Mode | Identifiant | Moteur | Modèle ou usage |
 | --- | --- | --- | --- | --- |
@@ -38,6 +38,8 @@ GenStudio est une file d'attente multi-utilisateurs de génération IA : images,
 | Image | Image qualité | `image-quality` | ComfyUI | Qwen-Image 2.1 complet, 25 étapes |
 | Image | Éditer une image | `image-edit` | ComfyUI | Qwen-Image 2.1 Edit, seconde image de référence optionnelle |
 | Image | Éditer (rapide) | `image-edit-turbo` | ComfyUI | Qwen-Image 2.1 Turbo Edit |
+| Image | Ideogram 4.6 | `image-ideogram` | ComfyUI | Ideogram 4.6 Dev, texte vers image, fort sur le texte |
+| Image | Retouche Ideogram 4.6 | `image-ideogram-edit` | ComfyUI | Ideogram 4.6 Dev, retouche d'image avec conservation du reste |
 | Vidéo | Vidéo rapide (tela) | `video-tela` | tela | MiniMax H3 FL2VA, texte vers vidéo avec son |
 | Vidéo | Vidéo image → vidéo (tela) | `video-tela-i2v` | tela | MiniMax H3 FL2VA, image de départ et dernière image optionnelle |
 | Vidéo | Vidéo références → vidéo (tela) | `video-tela-r2v` | tela | MiniMax H3 Ref2VA, 1 à 9 images, 0 à 2 vidéos guide et 1 audio de référence |
@@ -52,7 +54,9 @@ GenStudio est une file d'attente multi-utilisateurs de génération IA : images,
 | Vidéo | Vidéo LTX (image) | `ltx-i2v` | ComfyUI | LTX-2.5 distillé, animation d'une image avec son |
 | 3D | Objet 3D | `model-3d` | ComfyUI | TRELLIS.2 ou Pixal3D, image vers GLB texturé PBR |
 | Upscale | Upscale image | `upscale-image` | ComfyUI | SeedVR2 7B, ×2 ou ×4 |
+| Upscale | Upscale image RTX (NVIDIA) | `upscale-image-rtx` | ComfyUI | NVIDIA RTX Video Super Resolution, ×1 à ×4 |
 | Upscale | Upscale vidéo (SeedVR2) | `upscale-video` | ComfyUI | SeedVR2 3B, ×2 ou ×3 |
+| Upscale | Upscale vidéo RTX (NVIDIA) | `upscale-video-rtx` | ComfyUI | NVIDIA RTX Video Super Resolution, ×1 à ×4 |
 | Upscale | Upscale vidéo rapide ×2 | `upscale-video-fast-x2` | ComfyUI | RelayVSR ×2 |
 | Upscale | Upscale vidéo ×4 (4K) | `upscale-video-fast-x4` | ComfyUI | RelayVSR ×4 |
 

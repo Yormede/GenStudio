@@ -27,6 +27,7 @@ const defaults = {
   defaultMonthlyJokers: 5,
   sessionDays: 30,
   outputRetentionDays: 0,       // 0 = keep forever
+  localAppOptions: {},          // options locales ajoutées aux modes, jamais publiées
 };
 
 function deepMerge(a, b) {

@@ -311,7 +311,7 @@ export function buildApp() {
     const input = (params && typeof params === 'object' && !Array.isArray(params)) ? params : {};
     const a = getApp(appId);
     if (!a) throw err(404, 'Mode inconnu');
-    if (u.role !== 'admin' && isAdminOnlySelection(a, input)) throw err(403, 'Réservé à l’administrateur');
+    if (u.role !== 'admin' && isAdminOnlySelection(a, input)) throw err(400, 'Paramètres invalides');
     return c.json(await estimateJob({ appId, params: input, userId: u.id }));
   });
 

@@ -16,9 +16,9 @@ const { gpuLlmStartVerdict, generationArbitration, shouldResumeLlm } = await imp
 
 loadApps();
 
-test('les 21 modes exposent tâche, catégorie et capacités du moteur', () => {
+test('les 25 modes exposent tâche, catégorie et capacités du moteur', () => {
   const apps = listApps();
-  assert.equal(apps.length, 21);
+  assert.equal(apps.length, 25);
   for (const app of apps) {
     assert.ok(['image', 'video', 'text'].includes(app.category), `${app.id}: catégorie`);
     assert.ok(app.task && app.taskLabel && app.modelLabel, `${app.id}: tâche/modèle`);

@@ -56,6 +56,23 @@ function missingFor(app) {
 
 let APPS = new Map();
 
+// Options ajoutées localement (config.json ignoré) aux champs select d'un manifest.
+function applyLocalAppOptions(manifest) {
+  const all = config.localAppOptions;
+  if (!all || typeof all !== 'object' || Array.isArray(all)) return;
+  const additions = all[manifest.id];
+  if (!additions || typeof additions !== 'object' || Array.isArray(additions)) return;
+  for (const [key, options] of Object.entries(additions)) {
+    if (!Array.isArray(options)) continue;
+    const inp = (manifest.inputs || []).find((i) => i.key === key);
+    if (!inp || inp.type !== 'select' || !Array.isArray(inp.options)) continue;
+    for (const opt of options) {
+      if (!opt || typeof opt !== 'object' || typeof opt.value !== 'string') continue;
+      if (!inp.options.some((o) => o.value === opt.value)) inp.options.push(opt);
+    }
+  }
+}
+
 export function loadApps() {
   const next = new Map();
   for (const dir of fs.readdirSync(DIRS.apps, { withFileTypes: true })) {
@@ -65,6 +82,7 @@ export function loadApps() {
       const manifest = JSON.parse(fs.readFileSync(path.join(base, 'app.json'), 'utf8'));
       const workflow = JSON.parse(fs.readFileSync(path.join(base, manifest.workflow || 'workflow.api.json'), 'utf8'));
       manifest.id ||= dir.name;
+      applyLocalAppOptions(manifest);
       checkBindings(manifest, workflow);
       next.set(manifest.id, { manifest, workflow });
     } catch (e) {

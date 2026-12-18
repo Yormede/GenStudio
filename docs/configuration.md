@@ -28,6 +28,7 @@ Le tableau suivant couvre toutes les clés de `server/src/config.mjs` et les val
 | `defaultMonthlyJokers` | entier | `5` | Quota mensuel de jokers par défaut, si les règles enregistrées en base n'en définissent pas d'autre. |
 | `sessionDays` | entier | `30` | Durée de vie d'un cookie de session, en jours. |
 | `outputRetentionDays` | entier | `0` | Clé présente dans la configuration ; le commentaire d'origine indique `0 = conserver indéfiniment`. Aucun code actuel n'effectue de purge automatique à partir de cette clé. |
+| `localAppOptions` | objet | `{}` | Options ajoutées localement aux champs `select` des modes (par identifiant de mode puis clé de champ). Les options marquées `adminOnly: true` sont masquées aux non-admins. À garder dans `config.json`, jamais publié. |
 | `tela.exe` | chaîne | `C:\Users\Ahmi\Apps\tela\bin\tela.exe` | Exécutable tela. |
 | `tela.cwd` | chaîne | `C:\Users\Ahmi\Apps\tela` | Répertoire de travail du processus tela. |
 | `tela.port` | entier | `18765` | Port HTTP local de tela. |
